@@ -1860,6 +1860,9 @@
   // Other test events (home courses like Basement) are link-only, but show in the dropdown on phones that have opened one.
   function eventListed(e){ return !e.test || !!courseInfo(e.course).listed; }
   function isHomeEvent(e){ return !!e && courseInfo(e.course).group === 'home'; }
+  // Opening a home course unlocks the Home courses section, except Demo (playpingolf.com/demo is shown to
+  // strangers, so it stays demo-only; phones that already have Home courses still see Demo there).
+  function unlocksHome(e){ return isHomeEvent(e) && !courseInfo(e.course).demo; }
   function wantedEventId(){
     if (linkedEventId) return linkedEventId;
     if (homeLink) {
@@ -1893,7 +1896,7 @@
     var mine = myEvents();
     var isHome = isHomeEvent;
     var homePhone = false; try { homePhone = localStorage.getItem('pingolf_home') === '1'; } catch(e){}
-    homePhone = homePhone || EVENTS.some(function(e){ return isHome(e) && mine.indexOf(e.id) >= 0; });
+    homePhone = homePhone || EVENTS.some(function(e){ return unlocksHome(e) && mine.indexOf(e.id) >= 0; });
     return EVENTS.filter(function(e){ return (eventTakingScores(e) && (eventListed(e) || mine.indexOf(e.id) >= 0 || (homePhone && isHome(e)))) || (CURRENT_EVENT && e.id === CURRENT_EVENT.id); });
   }
   function renderEventPicker(){
@@ -1962,7 +1965,7 @@
     if (left > 0 && left < 2147483647) window.closeTimer = setTimeout(function(){ showEventInfo(); renderAll(); }, left + 1000);
     if (remember) { try { localStorage.setItem('pingolf_event', ev.id); localStorage.setItem('pingolf_event_day', localToday()); } catch(e){} }
     if (ev.test && !eventListed(ev)) addMyEvent(ev.id);
-    if (isHomeEvent(ev)) { try { localStorage.setItem('pingolf_home', '1'); localStorage.setItem('pingolf_home_event', ev.id); } catch(e){} }
+    if (unlocksHome(ev)) { try { localStorage.setItem('pingolf_home', '1'); localStorage.setItem('pingolf_home_event', ev.id); } catch(e){} }
     // Keep the address bar pointing at this event, so a shared link opens it.
     var url = new URL(location.href);
     if (url.searchParams.get('e') !== ev.id || url.searchParams.has('home')) { url.searchParams.delete('home'); url.searchParams.set('e', ev.id); history.replaceState(null, '', url); }
