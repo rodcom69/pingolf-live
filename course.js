@@ -20,7 +20,7 @@ var COURSES = {
     brand: 'XGOLF PINGOLF', place: 'Chester Springs, PA',
     // Email opt-in checkbox wording for this venue (every course asks for an optional email).
     collectEmail: {venue: 'xgolf', news: 'Send me Clubhouse pinball news'},
-    mulligans: 1, // Rodney 2026-11-30 (was 2); also applies to the Practice Open
+    mulligans: 1, // Rodney 2026-11-30 (was 2). The Practice Open keeps 2 via EVENT_MULLIGANS.
     holes: [
       {n:1, name:"Cyclopes", target:200000, label:"200K", img:"cyclopes"},
       {n:2, name:"Mustang", target:50000, label:"50K", img:"mustang-em"},
@@ -462,6 +462,13 @@ function courseEmail(courseId){
 }
 function validEmail(e){ return typeof e === 'string' && e.length <= 100 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e); }
 function courseMulligans(courseId){ var m = courseInfo(courseId).mulligans; return typeof m === 'number' ? m : 2; }
+// Per-event override of the course's mulligans. The Practice Open keeps 2 (Rodney 2026-11-30)
+// while Dec 12 on the same course plays with 1.
+var EVENT_MULLIGANS = {'xgolf-2026-11-22': 2};
+function eventMulligans(ev){
+  if (!ev) return courseMulligans(DEFAULT_COURSE);
+  return typeof EVENT_MULLIGANS[ev.id] === 'number' ? EVENT_MULLIGANS[ev.id] : courseMulligans(ev.course);
+}
 // Players-pick courses (pick:N): play any N games, the rest lock. 0 = play every hole.
 function coursePick(courseId){ var p = courseInfo(courseId).pick; return typeof p === 'number' ? p : 0; }
 function mulliganWord(n){ return n + ' mulligan' + (n === 1 ? '' : 's'); }

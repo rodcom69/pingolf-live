@@ -136,7 +136,7 @@
     </div>
   </div>
 </div>
-<script src="course.js?v=2026-11-30a"></script>
+<script src="course.js?v=2026-11-30b"></script>
 <script src="objectives.js?v=2026-11-26i"></script>
 <script>
 (function(){
@@ -147,6 +147,7 @@
   MAX_MULLIGANS = courseMulligans(courseId);
   PICK = coursePick(courseId);
   var e = params.get('e');
+  if (e && typeof EVENT_MULLIGANS[e] === 'number') MAX_MULLIGANS = EVENT_MULLIGANS[e];
   if (e) document.getElementById('backLink').href = './?e=' + encodeURIComponent(e);
 
   // Event line (date/time) from the starter event list, when the link names one.

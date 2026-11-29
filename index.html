@@ -672,7 +672,7 @@
 <!-- Firebase (compat SDK: plain script-tag API, no bundler needed) -->
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
-<script src="course.js?v=2026-11-30a"></script>
+<script src="course.js?v=2026-11-30b"></script>
 <script src="objectives.js?v=2026-11-26i"></script>
 
 <script>
@@ -1732,7 +1732,7 @@
       if (document.getElementById('historyEventSelect').value !== eventId) return;
       var where = [ev.location, eventWhen(ev)].filter(Boolean).join(' \u00b7 ');
       wrap.innerHTML = (where ? '<div class="sub" style="margin:8px 0;">' + esc(where) + '</div>' : '') +
-        (buildBoardHtml(list, courseHoles(ev.course), ev.removedHoles || [], [], ev.hiddenPlayers || [], courseMulligans(ev.course), coursePick(ev.course)) || '<div class="empty-note">No scores in this event.</div>');
+        (buildBoardHtml(list, courseHoles(ev.course), ev.removedHoles || [], [], ev.hiddenPlayers || [], eventMulligans(ev), coursePick(ev.course)) || '<div class="empty-note">No scores in this event.</div>');
     };
     if (historyLoaded[eventId]) { show(historyLoaded[eventId]); return; }
     wrap.innerHTML = '<div class="empty-note">Loading&hellip;</div>';
@@ -2011,6 +2011,7 @@
     var url = new URL(location.href);
     if (url.searchParams.get('e') !== ev.id || url.searchParams.has('home')) { url.searchParams.delete('home'); url.searchParams.set('e', ev.id); history.replaceState(null, '', url); }
     useCourse(ev.course, ev.removedHoles || [], ev.closedHoles || []);
+    MAX_MULLIGANS = eventMulligans(ev);
     var ci = courseInfo(ev.course);
     showEmailUI();
     var bn = document.getElementById('brandName');
