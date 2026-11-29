@@ -212,6 +212,19 @@
     padding:3px 6px;border-radius:999px;border:2px solid var(--bg);letter-spacing:.03em;}
   .mull-section{display:flex;flex-direction:column;gap:10px;margin-top:18px;}
   .next-card-wrap:empty{display:none;}
+  /* Mulligans ready: big callout at the top of the score tab, glowing slots, gold "Mulligans left" pill. */
+  .mull-callout{margin-top:14px;background:linear-gradient(135deg,var(--gold),#f2c661);color:#1c1a12;border-radius:14px;padding:14px 16px;
+    box-shadow:var(--shadow);animation:mullGlow 1.8s ease-in-out infinite;}
+  .mull-callout .mco-title{font-family:"Teko",sans-serif;font-size:30px;line-height:1;}
+  .mull-callout .mco-sub{font-size:13px;margin:4px 0 10px;font-weight:600;}
+  .mull-callout button{width:100%;font-family:inherit;font-size:16px;font-weight:800;padding:12px;border-radius:10px;border:0;
+    background:#1c1a12;color:#f2c661;cursor:pointer;}
+  .mull-callout button:disabled{opacity:.6;}
+  @keyframes mullGlow{0%,100%{box-shadow:0 0 0 0 rgba(224,172,63,.55);}50%{box-shadow:0 0 0 8px rgba(224,172,63,0);}}
+  .mull-card.ready{border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 16%,var(--surface));animation:mullGlow 1.8s ease-in-out infinite;}
+  #mullLeftWrap.ready{background:var(--gold);color:#1c1a12;padding:2px 8px;border-radius:999px;font-weight:700;}
+  #mullLeftWrap.ready strong{color:#1c1a12;}
+  .next-card-locked{margin-top:14px;font-size:12px;color:var(--text-dim);text-align:center;}
   .next-card-wrap{margin-top:14px;}
   .mull-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-family:inherit;color:var(--text);
     background:var(--surface);border:1px dashed var(--gold);border-radius:11px;padding:12px 14px;cursor:pointer;box-shadow:var(--shadow);}
@@ -550,7 +563,7 @@
         <div class="total-note" id="totalNote"></div>
       </div>
       <div class="progress-row">
-        <span>Holes <strong class="tnum" id="playedCount">0</strong>/<span id="holeTotal">18</span> &middot; Mulligans left <strong class="tnum" id="mullCount">2</strong></span>
+        <span>Holes <strong class="tnum" id="playedCount">0</strong>/<span id="holeTotal">18</span> &middot; <span id="mullLeftWrap">Mulligans left <strong class="tnum" id="mullCount">2</strong></span></span>
         <button class="undo-btn" id="undoBtn" disabled>Undo</button>
       </div>
     </div>
@@ -568,6 +581,7 @@
       <div class="ask-btns"><button class="ask-save" id="ifpaSave">Save</button><button class="ask-no" id="ifpaNo">No thanks</button></div>
       <div class="ask-note" id="ifpaNote"></div>
     </div>
+    <div class="mull-callout" id="mullCallout" hidden></div>
     <div class="next-card-wrap" id="nextCardWrap"></div>
     <div class="event-note" id="eventNote" hidden></div>
     <div class="hole-grid" id="holeGrid"></div>
@@ -1099,6 +1113,7 @@
           if (mh) body = '<div style="display:flex;gap:10px;align-items:center;"><img class="mc-thumb" src="' + holeImg(mh) + '" alt=""><div style="min-width:0;">' + body + '</div></div>';
           card.disabled = !nameReady;
         } else if (res.complete) {
+          if (nameReady) card.className += ' ready';
           body = '<b>Choose a game</b><div class="mc-sub">Replay ' + (PICK ? 'one of your ' + res.needed + ' games' : 'any game') + '; it counts only if it beats your card</div>';
           card.disabled = !nameReady;
         } else {
@@ -1111,11 +1126,37 @@
       })(i);
     }
     showMe();
+    // Mulligans ready: shout about it at the top (players were finishing without them).
+    var mullLeft = Math.max(0, MAX_MULLIGANS - res.mulligansUsed);
+    var mullReady = !!me && res.complete && mine.length > 0 && mullLeft > 0 && eventIsOpen();
+    document.getElementById('mullLeftWrap').classList.toggle('ready', mullReady);
+    var callout = document.getElementById('mullCallout');
+    callout.hidden = !mullReady;
+    callout.innerHTML = '';
+    if (mullReady) {
+      callout.innerHTML = '<div class="mco-title">\u26f3 You have ' + mullLeft + ' mulligan' + (mullLeft === 1 ? '' : 's') + ' left!</div>' +
+        '<div class="mco-sub">Replay ' + (PICK ? 'one of your ' + res.needed + ' games' : 'any game') + '. It only counts if it beats your score, so you can\u2019t lose.' +
+        (MULTI_CARD ? ' Use ' + (mullLeft === 1 ? 'it' : 'them') + ' before you start a new card.' : '') + '</div>';
+      var mb = document.createElement('button');
+      mb.textContent = 'Use mulligan ' + (res.mulligansUsed + 1);
+      mb.disabled = !nameReady;
+      mb.addEventListener('click', function(){ openMulliganSheet(null); });
+      callout.appendChild(mb);
+    }
+    // The save that finishes the card: bring the callout into view.
+    var compKey = me ? me.key + '|' + CURRENT_EVENT_ID + '|' + myCardNo() : '';
+    if (mullReady && window._lastComp && window._lastComp.key === compKey && !window._lastComp.complete) {
+      setTimeout(function(){ callout.scrollIntoView({behavior: 'smooth', block: 'center'}); }, 300);
+    }
+    window._lastComp = {key: compKey, complete: !!res.complete};
     var nextWrap = document.getElementById('nextCardWrap');
     nextWrap.innerHTML = '';
     // Multi-card event: once this card is finished, offer the next one (two taps, so it can't happen by accident).
-    if (MULTI_CARD && me && res.complete && mine.length) {
-      var cur = myCardNo(), left = Math.max(0, MAX_MULLIGANS - res.mulligansUsed);
+    // Rodney 2026-11-28: no new card until every mulligan on this one is used.
+    if (MULTI_CARD && me && res.complete && mine.length && mullLeft > 0) {
+      nextWrap.innerHTML = '<div class="next-card-locked">Use your mulligan' + (mullLeft === 1 ? '' : 's') + ' to finish Card ' + myCardNo() + ', then you can start Card ' + (myCardNo() + 1) + '.</div>';
+    } else if (MULTI_CARD && me && res.complete && mine.length) {
+      var cur = myCardNo(), left = 0;
       var next = document.createElement('button');
       next.className = 'mull-card next-card';
       next.disabled = !nameReady;
