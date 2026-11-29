@@ -20,6 +20,7 @@ var COURSES = {
     brand: 'XGOLF PINGOLF', place: 'Chester Springs, PA',
     // Email opt-in checkbox wording for this venue (every course asks for an optional email).
     collectEmail: {venue: 'xgolf', news: 'Send me Clubhouse pinball news'},
+    mulligans: 1, // Rodney 2026-11-30 (was 2); also applies to the Practice Open
     holes: [
       {n:1, name:"Cyclopes", target:200000, label:"200K", img:"cyclopes"},
       {n:2, name:"Mustang", target:50000, label:"50K", img:"mustang-em"},
@@ -452,7 +453,7 @@ var COURSE_LOCATION = {
 };
 function courseLoc(courseId){ return COURSE_LOCATION[courseId] || ''; }
 function courseInfo(courseId){ return COURSES[courseId] || COURSES[DEFAULT_COURSE]; }
-// Mulligans per card: 2 unless the course says otherwise (PinCrossing plays with 1).
+// Mulligans per card: 2 unless the course says otherwise (every current course says 1).
 // Every event asks for an optional email. venue tags where it was collected (for per-venue lists);
 // news = the opt-in checkbox text. A course can override both with collectEmail.
 function courseEmail(courseId){
@@ -599,14 +600,25 @@ function scoreRound(attempts, holeCount, closed, down, mulls, pick){
   attempts = attempts.filter(function(a){ return !a.void; });
   // A mulligan keeps its slot even if its hole is closed later, so closing and
   // reopening a hole never changes which mulligans a player has used.
-  var allMulls = attempts.filter(function(a){ return a.mulligan; })
-    .sort(function(a,b){ return a.ts - b.ts; }).slice(0, mulls);
-  attempts = attempts.filter(function(a){ return closedHere.indexOf(a.hole) === -1; });
-  var originals = {};
+  var allOrig = {};
   attempts.forEach(function(a){
     if (a.mulligan) return;
-    if (!originals[a.hole] || a.ts > originals[a.hole].ts) originals[a.hole] = a;
+    if (!allOrig[a.hole] || a.ts > allOrig[a.hole].ts) allOrig[a.hole] = a;
   });
+  // If a card has more mulligans than the course now allows (X-Golf went from 2 to 1 on
+  // 2026-11-30), keep the ones that helped the most (strokes saved; ties = earliest).
+  var help = function(m){ var o = allOrig[m.hole]; return o ? Math.max(0, o.strokes - m.strokes) : 0; };
+  var allMulls = attempts.filter(function(a){ return a.mulligan; })
+    .sort(function(a,b){ return a.ts - b.ts; });
+  if (allMulls.length > mulls) {
+    allMulls = allMulls.map(function(m, i){ return {m: m, i: i}; })
+      .sort(function(x, y){ return help(y.m) - help(x.m) || x.i - y.i; })
+      .slice(0, mulls).sort(function(x, y){ return x.i - y.i; })
+      .map(function(x){ return x.m; });
+  }
+  attempts = attempts.filter(function(a){ return closedHere.indexOf(a.hole) === -1; });
+  var originals = {};
+  Object.keys(allOrig).forEach(function(k){ if (closedHere.indexOf(+k) === -1) originals[k] = allOrig[k]; });
   var mulls = allMulls.filter(function(a){ return closedHere.indexOf(a.hole) === -1; });
   var byHole = {};
   Object.keys(originals).forEach(function(k){ byHole[k] = originals[k]; });
