@@ -607,25 +607,14 @@ function scoreRound(attempts, holeCount, closed, down, mulls, pick){
   attempts = attempts.filter(function(a){ return !a.void; });
   // A mulligan keeps its slot even if its hole is closed later, so closing and
   // reopening a hole never changes which mulligans a player has used.
-  var allOrig = {};
-  attempts.forEach(function(a){
-    if (a.mulligan) return;
-    if (!allOrig[a.hole] || a.ts > allOrig[a.hole].ts) allOrig[a.hole] = a;
-  });
-  // If a card has more mulligans than the course now allows (X-Golf went from 2 to 1 on
-  // 2026-11-30), keep the ones that helped the most (strokes saved; ties = earliest).
-  var help = function(m){ var o = allOrig[m.hole]; return o ? Math.max(0, o.strokes - m.strokes) : 0; };
   var allMulls = attempts.filter(function(a){ return a.mulligan; })
-    .sort(function(a,b){ return a.ts - b.ts; });
-  if (allMulls.length > mulls) {
-    allMulls = allMulls.map(function(m, i){ return {m: m, i: i}; })
-      .sort(function(x, y){ return help(y.m) - help(x.m) || x.i - y.i; })
-      .slice(0, mulls).sort(function(x, y){ return x.i - y.i; })
-      .map(function(x){ return x.m; });
-  }
+    .sort(function(a,b){ return a.ts - b.ts; }).slice(0, mulls);
   attempts = attempts.filter(function(a){ return closedHere.indexOf(a.hole) === -1; });
   var originals = {};
-  Object.keys(allOrig).forEach(function(k){ if (closedHere.indexOf(+k) === -1) originals[k] = allOrig[k]; });
+  attempts.forEach(function(a){
+    if (a.mulligan) return;
+    if (!originals[a.hole] || a.ts > originals[a.hole].ts) originals[a.hole] = a;
+  });
   var mulls = allMulls.filter(function(a){ return closedHere.indexOf(a.hole) === -1; });
   var byHole = {};
   Object.keys(originals).forEach(function(k){ byHole[k] = originals[k]; });
