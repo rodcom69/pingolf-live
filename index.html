@@ -679,6 +679,10 @@
 (function(){
   firebase.initializeApp(firebaseConfig);
   var db = firebase.firestore();
+  // TV board (#tv, the X-Golf screen): keep scores on the device. AbleSign reloads the page every playlist loop;
+  // with the cache, a reload within 30 min is billed only for scores that changed, not every score (Rodney 2026-12-06).
+  // Phones stay as they were. Must run before any other Firestore call.
+  if (/tv/i.test(window.location.hash)) { try { db.enablePersistence({synchronizeTabs: true}).catch(function(){}); } catch (e) {} }
   var EVENTS = [];               // from the database, newest first
   var CURRENT_EVENT = null;      // the event this phone is looking at
   var CURRENT_EVENT_ID = null;
