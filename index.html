@@ -469,7 +469,9 @@
   .tv-board tbody tr td:first-child{border-radius:.7vw 0 0 .7vw;}
   .tv-board tbody tr td:last-child{border-radius:0 .7vw .7vw 0;}
   .tv-board .tv-rank{font-family:"Teko",sans-serif;font-size:clamp(16px,2vw,28px);color:var(--gold);width:2.4vw;}
-  .tv-board .tv-name{color:#f2eddd;text-align:left;font-weight:700;font-size:clamp(14px,1.9vw,26px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tv-board .tv-name{color:#f2eddd;text-align:left;font-weight:700;font-size:clamp(14px,1.9vw,26px);line-height:1.1;overflow-wrap:anywhere;}
+  /* Wide board: the whole name shows (wraps if long) and the card number never gets cut off. */
+  .tv-board .tv-name .tv-card{white-space:nowrap;color:#b8ab86;font-weight:600;}
   .tv-board .tv-cell{font-family:"Teko",sans-serif;font-size:clamp(14px,1.8vw,24px);color:#5c5844;}
   .tv-board .tv-cell.played{color:#f2eddd;}
   .tv-board .tv-cell .pip{display:inline-flex;align-items:center;justify-content:center;width:1.9vw;height:1.9vw;min-width:22px;min-height:22px;border-radius:50%;}
@@ -1574,9 +1576,6 @@
     return c;
   }
   function showCardNo(p, counts){ return MULTI_CARD && counts[p.key] > 1; }
-  function boardName(p, full, counts){
-    return (full ? p.name : shortName(p.name)) + (showCardNo(p, counts) ? ' (' + p.card + ')' : '');
-  }
   // Colors follow par 3, like a golf scorecard: ace, under par, par, 4-5, 6-8.
   function strokeTier(n){ return n === 1 ? 'ace' : n === 2 ? 'under' : n === 3 ? 'par' : n <= 5 ? 'bogey' : 'poor'; }
   var LEGEND_HTML = '<span class="lg"><span class="lb-pip ace">1</span>ace</span>' +
@@ -1738,7 +1737,7 @@
       }).join('');
       return '<tr>' +
         '<td class="tv-rank">' + places[i] + '</td>' +
-        '<td class="tv-name">' + esc(boardName(p, false, counts)) + '</td>' +
+        '<td class="tv-name">' + esc(shortName(p.name)) + (showCardNo(p, counts) ? ' <span class="tv-card">(' + esc(p.card) + ')</span>' : '') + '</td>' +
         '<td class="tv-thru-cell">' + p.res.thru + '</td>' +
         cells +
         '<td><span class="tv-total-val">' + p.res.total + '</span><span class="tv-topar">(' + fmtPar(p.res.toPar) + ')</span></td>' +
