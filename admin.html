@@ -302,7 +302,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
-<script src="course.js?v=2026-11-30c"></script>
+<script src="course.js?v=2026-12-06a"></script>
 <script src="objectives.js?v=2026-11-26i"></script>
 <script>
 (function(){
@@ -403,7 +403,7 @@
     function startEvents(){
     db.collection('events').onSnapshot(function(snap){
       ALL_EVENT_IDS = snap.docs.map(function(d){ return d.id; });
-      EVENTS = sortEvents(snap.docs.map(function(d){ var e = d.data(); e.id = d.id; return e; })).filter(myEvent);
+      EVENTS = sortEvents(snap.docs.map(function(d){ var e = d.data(); e.id = d.id; e.course = eventCourse(e); return e; })).filter(myEvent);
       backfillLoc();
       eventsSeen = true;
       renderEventList();

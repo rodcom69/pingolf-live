@@ -136,13 +136,14 @@
     </div>
   </div>
 </div>
-<script src="course.js?v=2026-11-30c"></script>
+<script src="course.js?v=2026-12-06a"></script>
 <script src="objectives.js?v=2026-11-26i"></script>
 <script>
 (function(){
   // ?course=<id> picks a course; default is the current one in course.js.
   var params = new URLSearchParams(location.search);
   var courseId = COURSES[params.get('course')] ? params.get('course') : DEFAULT_COURSE;
+  if (EVENT_COURSE[params.get('e')]) courseId = EVENT_COURSE[params.get('e')];
   var holes = courseHoles(courseId);
   MAX_MULLIGANS = courseMulligans(courseId);
   PICK = coursePick(courseId);

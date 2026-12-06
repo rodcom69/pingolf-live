@@ -422,6 +422,17 @@ COURSES['dpc-2026'] = {
 // PinCrossing Players Pick 7 (Rodney 2026-11-26): same 11 machines and targets as pincrossing-2026,
 // but each player plays only 7 games of their choice. After the 7th, the other machines lock and the
 // 1 mulligan opens (replay one of your 7); then the card is done. pick:N = games per card, par 3 x N.
+// Michael's House (Pro) (Rodney 2026-12-06): same 8 machines as michael-2026 with harder targets for Michael,
+// who was at or under par on his recent cards (guest targets were set for an average guest = 4 strokes a hole).
+// Raised the 4 holes he made 73-91% of the time; Monster Bash, Bobby Orr, Stars, Whirlwind unchanged.
+COURSES['michael-pro-2026'] = Object.assign({}, COURSES['michael-2026'], {
+  name: "Michael's House (Pro) · 8 machines",
+  brand: "MICHAEL'S HOUSE PRO PINGOLF", menuName: "Michael's House (Pro)",
+  holes: COURSES['michael-2026'].holes.map(function(h){
+    var t = {1:[100000000,'100M'], 2:[40000000,'40M'], 4:[125000000,'125M'], 8:[35000000,'35M']}[h.n];
+    return t ? Object.assign({}, h, {target: t[0], label: t[1]}) : h;
+  })
+});
 COURSES['pincrossing-pick7'] = Object.assign({}, COURSES['pincrossing-2026'], {
   name: 'PinCrossing Players Pick 7', pick: 7, mulligans: 1
 });
@@ -430,6 +441,17 @@ COURSES['demo-xgolf'] = Object.assign({}, COURSES['xgolf-2026-12'], {
   brand: 'PINGOLF DEMO', place: 'Try it out',
   group: 'home', menuName: 'Demo (try it out)', demo: true,
   collectEmail: null
+});
+// Dec 12 tournament course (Rodney 2026-12-06): same 18 machines as xgolf-2026-12, with 7 targets changed
+// from the Practice Open data (aim: about half the field makes par on each hole; modern holes set ~10% lower
+// because extra balls are off on Dec 12). Only the Dec 12 event uses it (EVENT_COURSE below); the Practice
+// Open keeps the original targets. Proposal: https://claude.ai/artifact/X1ymGUDmPbbkHUZm7X4vc4
+COURSES['xgolf-2026-12-12'] = Object.assign({}, COURSES['xgolf-2026-12'], {
+  name: 'X-Golf · 18 machines (Dec 12 tournament)',
+  holes: COURSES['xgolf-2026-12'].holes.map(function(h){
+    var t = {2:[40000,'40K'], 3:[7000000,'7M'], 5:[45000000,'45M'], 8:[140000,'140K'], 10:[55000000,'55M'], 14:[35000000,'35M'], 15:[200000,'200K']}[h.n];
+    return t ? Object.assign({}, h, {target: t[0], label: t[1]}) : h;
+  })
 });
 var DEFAULT_COURSE = 'xgolf-2026-12';
 // Locations: each one has its own admin login (admin.html?loc=<id>, its own PIN, set by the organizer on
@@ -447,8 +469,8 @@ var LOCATIONS = {
   dpc:         'Delaware Pinball Collective'
 };
 var COURSE_LOCATION = {
-  'xgolf-2026-12': 'xgolf', 'pincrossing-2026': 'pincrossing', 'pincrossing-pick7': 'pincrossing', 'basement-2026': 'basement',
-  'michael-2026': 'michael', 'manor-2026': 'manor', 'chad-2026': 'chad', 'zac-2026': 'zac', 'joe-2026': 'joe', 'dpc-2026': 'dpc'
+  'xgolf-2026-12': 'xgolf', 'xgolf-2026-12-12': 'xgolf', 'pincrossing-2026': 'pincrossing', 'pincrossing-pick7': 'pincrossing', 'basement-2026': 'basement',
+  'michael-2026': 'michael', 'michael-pro-2026': 'michael', 'manor-2026': 'manor', 'chad-2026': 'chad', 'zac-2026': 'zac', 'joe-2026': 'joe', 'dpc-2026': 'dpc'
   // demo-xgolf: no location (organizer only)
 };
 function courseLoc(courseId){ return COURSE_LOCATION[courseId] || ''; }
@@ -465,6 +487,10 @@ function courseMulligans(courseId){ var m = courseInfo(courseId).mulligans; retu
 // Per-event override of the course's mulligans. The Practice Open keeps 2 (Rodney 2026-11-30)
 // while Dec 12 on the same course plays with 1.
 var EVENT_MULLIGANS = {'xgolf-2026-11-22': 2};
+// Per-event course override, applied when events load (index, admin, scoring). Dec 12 plays the
+// tournament targets; its event doc in the database still says xgolf-2026-12.
+var EVENT_COURSE = {'xgolf-2026-12-12': 'xgolf-2026-12-12'};
+function eventCourse(ev){ return (ev && EVENT_COURSE[ev.id]) || (ev && ev.course); }
 function eventMulligans(ev){
   if (!ev) return courseMulligans(DEFAULT_COURSE);
   return typeof EVENT_MULLIGANS[ev.id] === 'number' ? EVENT_MULLIGANS[ev.id] : courseMulligans(ev.course);
@@ -512,7 +538,7 @@ function holeImg(h){
 // The id is what goes in the link: playpingolf.com/?e=<id>
 var STARTER_EVENTS = [
   {id:'test', name:'Test Event', location:'X-Golf, Chester Springs, PA', date:'', time:'', course:'xgolf-2026-12', status:'open', test:true},
-  {id:'xgolf-2026-12-12', name:'Pingolf', location:'X-Golf, Chester Springs, PA', date:'2026-12-12', time:'Noon', course:'xgolf-2026-12', status:'upcoming', test:false}
+  {id:'xgolf-2026-12-12', name:'Pingolf', location:'X-Golf, Chester Springs, PA', date:'2026-12-12', time:'Noon', course:'xgolf-2026-12-12', status:'upcoming', test:false}
 ];
 var EVENT_STATUSES = ['upcoming', 'open', 'closed'];
 // closesAt (ms since 1970) = the event stops taking scores at that moment by itself.
