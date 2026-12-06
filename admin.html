@@ -302,7 +302,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
-<script src="course.js?v=2026-12-06a"></script>
+<script src="course.js?v=2026-12-06b"></script>
 <script src="objectives.js?v=2026-11-26i"></script>
 <script>
 (function(){
@@ -448,7 +448,7 @@
     if (!ev) return;
     var same = currentEvent && currentEvent.id === ev.id;
     currentEvent = ev;
-    RANK_FINISHED_FIRST = !!(ev && ev.rankFinishedFirst);
+    RANK_FINISHED_FIRST = eventRanksFinishedFirst(ev);
     MAX_MULLIGANS = eventMulligans(ev);
     PICK = coursePick(ev.course);
     $('eventLink').textContent = ev.stray ? '' : 'Player link: playpingolf.com/?e=' + ev.id;

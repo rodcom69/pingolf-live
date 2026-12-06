@@ -491,6 +491,10 @@ var EVENT_MULLIGANS = {'xgolf-2026-11-22': 2};
 // tournament targets; its event doc in the database still says xgolf-2026-12.
 var EVENT_COURSE = {'xgolf-2026-12-12': 'xgolf-2026-12-12'};
 function eventCourse(ev){ return (ev && EVENT_COURSE[ev.id]) || (ev && ev.course); }
+// Finished cards rank above unfinished ones (like the Practice Open's rankFinishedFirst field), set in code so it
+// needs no database change. Dec 12: someone who quits after 9 holes at +2 must not beat a full 18 at +15 (Rodney 2026-12-06).
+var EVENT_RANK_FINISHED_FIRST = {'xgolf-2026-12-12': true};
+function eventRanksFinishedFirst(ev){ return !!(ev && (ev.rankFinishedFirst || EVENT_RANK_FINISHED_FIRST[ev.id])); }
 function eventMulligans(ev){
   if (!ev) return courseMulligans(DEFAULT_COURSE);
   return typeof EVENT_MULLIGANS[ev.id] === 'number' ? EVENT_MULLIGANS[ev.id] : courseMulligans(ev.course);

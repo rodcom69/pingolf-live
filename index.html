@@ -672,7 +672,7 @@
 <!-- Firebase (compat SDK: plain script-tag API, no bundler needed) -->
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
-<script src="course.js?v=2026-12-06a"></script>
+<script src="course.js?v=2026-12-06b"></script>
 <script src="objectives.js?v=2026-11-26i"></script>
 
 <script>
@@ -2059,7 +2059,7 @@
     CURRENT_EVENT = ev;
     CURRENT_EVENT_ID = ev.id;
     CURRENT_EVENT_LABEL = eventTitle(ev);
-    RANK_FINISHED_FIRST = !!ev.rankFinishedFirst;
+    RANK_FINISHED_FIRST = eventRanksFinishedFirst(ev);
     MULTI_CARD = !!ev.multiCard;
     // Re-draw the moment the event closes itself, so the page flips to "finished".
     clearTimeout(window.closeTimer);
