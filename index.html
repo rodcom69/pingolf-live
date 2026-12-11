@@ -88,6 +88,7 @@
   body.tv-mode .course-pick{display:none;}
   /* Dec 12 tournament: one place to go, no course switcher (Rodney 2026-12-11). */
   body.one-spot .course-pick{display:none;}
+  body.no-pin label[for=codeInput], body.no-pin #codeInput, body.no-pin .forgot-link{display:none !important;}
   body.simple-course #newPlayer .field-label, body.simple-course #newPlayer input, body.simple-course #newPlayer .news-check, body.simple-course #newPlayer .email-why{display:none;}
   .tv-qr{display:none;}
   body.tv-mode header.top .inner{position:relative;padding-right:15vw;}
@@ -689,7 +690,7 @@
 <!-- Firebase (compat SDK: plain script-tag API, no bundler needed) -->
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
-<script src="course.js?v=2026-12-11d"></script>
+<script src="course.js?v=2026-12-11e"></script>
 <script src="objectives.js?v=2026-11-26i"></script>
 
 <script>
@@ -895,6 +896,31 @@
     return id ? db.collection('playerUnlock').doc(id) : db.collection('playerUnlock').doc();
   }
   function proofData(){ return {playerKey: me.key, pin: me.code, at: FV.serverTimestamp()}; }
+  // No-PIN events keep their own sign-in on this phone (pingolf_me_<eventId>), separate from the regular one.
+  function meStoreKey(ev){ ev = ev || CURRENT_EVENT; return eventNoPin(ev) ? 'pingolf_me_' + ev.id : 'pingolf_me'; }
+  function loadMeFor(ev){ try { me = JSON.parse(localStorage.getItem(meStoreKey(ev)) || 'null'); } catch(e){ me = null; } }
+  function nopinName(raw){
+    // "pat smith" / "Pat S" -> "Pat S." (first name + last initial).
+    var parts = String(raw || '').trim().replace(/[^A-Za-z\u00C0-\u024F'\- .]/g, '').split(/\s+/).filter(Boolean);
+    if (parts.length < 2) return '';
+    var first = parts[0].charAt(0).toUpperCase() + parts[0].slice(1).toLowerCase();
+    return (first + ' ' + parts[parts.length - 1].charAt(0).toUpperCase() + '.').slice(0, 40);
+  }
+  var nopinConfirm = '';
+  function applyNoPinUI(){
+    var np = eventNoPin(CURRENT_EVENT);
+    document.body.classList.toggle('no-pin', np);
+    var lbl = document.getElementById('nameLabel');
+    if (np) {
+      lbl.textContent = 'First name + last initial';
+      nameInput.placeholder = 'e.g. Pat S.';
+      nameInput.maxLength = 30;
+    } else if (!eventCheckin(CURRENT_EVENT)) {
+      lbl.textContent = 'Your name';
+      nameInput.placeholder = 'First and last name';
+      nameInput.maxLength = 40;
+    }
+  }
 
   // "Email me my name and PIN": the Google Apps Script web app (apps-script/Code.gs) looks the email up
   // and mails the sign-in name + PIN to that address only. Same answer whether or not it's on file.
@@ -973,7 +999,7 @@
   // Signed in: remember this phone's player. A new player's email is saved right after, in its own batch.
   function signedIn(key, realName, code, email, news, ifpa){
     me = {key: key, name: realName, code: code};
-    try { localStorage.setItem('pingolf_me', JSON.stringify(me)); localStorage.setItem('pingolf_name', realName); } catch(e){}
+    try { localStorage.setItem(meStoreKey(), JSON.stringify(me)); if (!me.nopin) localStorage.setItem('pingolf_name', realName); } catch(e){}
     codeInput.value = '';
     if (email || ifpa) {
       // Hide the cards while this saves; bring a card back if its save fails.
@@ -998,6 +1024,24 @@
   document.getElementById('signInBtn').addEventListener('click', function(){
     var name = nameInput.value.trim().replace(/\s+/g, ' ').slice(0, 40);
     var code = codeInput.value.trim();
+    if (eventNoPin(CURRENT_EVENT)) {
+      var nn = nopinName(name);
+      if (!nn) { signInNote('Type your first name and last initial, e.g. Pat S.', true); nameInput.focus(); return; }
+      var nk = noPinKey(CURRENT_EVENT_ID, nn);
+      // Someone already playing under that name: ask once, so two Pat S.'s don't share a card by accident.
+      var taken = allAttempts.some(function(a){ return a.playerKey === nk; });
+      if (taken && nopinConfirm !== nk) {
+        nopinConfirm = nk; nameInput.value = nn;
+        signInNote(nn + ' is already playing. If that\'s you, tap Start again. If not, add a letter, e.g. ' + nn.replace(/\.$/, '') + 'm.', true);
+        return;
+      }
+      nopinConfirm = '';
+      me = null;
+      signedIn(nk, nn, '', '', false, null);
+      me.nopin = CURRENT_EVENT_ID;
+      try { localStorage.setItem(meStoreKey(), JSON.stringify(me)); } catch(e){}
+      return;
+    }
     if (!name) { signInNote('Type your name first.', true); nameInput.focus(); return; }
     var reg = eventCheckin(CURRENT_EVENT);
     if (reg && !(regChosen && CHECKINS[regChosen])) { signInNote('Tap your name in the list first. Not there? Check in at the registration table.', true); return; }
@@ -1123,10 +1167,10 @@
   });
   document.getElementById('switchBtn').addEventListener('click', function(){
     me = null;
-    try { localStorage.removeItem('pingolf_me'); } catch(e){}
+    try { localStorage.removeItem(meStoreKey()); } catch(e){}
     nameInput.value = ''; codeInput.value = '';
     pendingNew = null; regChosen = null; showSignInStep('main');
-    signInNote(eventCheckin(CURRENT_EVENT) ? 'Tap your name, then enter your PIN.' : 'Enter your name and your 4-digit PIN.');
+    signInNote(eventNoPin(CURRENT_EVENT) ? 'Type your first name and last initial.' : eventCheckin(CURRENT_EVENT) ? 'Tap your name, then enter your PIN.' : 'Enter your name and your 4-digit PIN.');
     showMe(); renderScoreTab(); renderLeaderboard();
   });
   showMe();
@@ -1603,9 +1647,8 @@
     if (MULTI_CARD) data.card = editing ? cardOf(editing) : myCardNo();
     if (editing) data.ts = editing.ts;
     closeSheet();
-    var batch = db.batch(), pref = proofRef();
-    batch.set(pref, proofData());
-    data.proof = pref.id;
+    var batch = db.batch();
+    if (!me.nopin) { var pref = proofRef(); batch.set(pref, proofData()); data.proof = pref.id; }
     batch.set(editId ? db.collection('attempts').doc(editId) : db.collection('attempts').doc(), data);
     var holeLabel = 'Hole ' + data.hole + ' (' + data.holeName + ')';
     batch.commit().then(function(){ clearConnNote(['save']); }, function(err){
@@ -1638,7 +1681,7 @@
     var last = lastUndoable();
     if (!last) { updateUndo(); return; }
     var batch = db.batch();
-    batch.set(proofRef('del_' + last.id), proofData());
+    if (!me.nopin) batch.set(proofRef('del_' + last.id), proofData());
     batch.delete(db.collection('attempts').doc(last.id));
     batch.commit().catch(function(err){
       setConnNote('Could not undo (' + err.message + ').', true, 'save');
@@ -2211,7 +2254,8 @@
     CURRENT_EVENT_LABEL = eventTitle(ev);
     RANK_FINISHED_FIRST = eventRanksFinishedFirst(ev);
     MULTI_CARD = !!ev.multiCard;
-    document.body.classList.toggle('one-spot', !!eventCheckin(ev));
+    document.body.classList.toggle('one-spot', !!eventCheckin(ev) || eventNoPin(ev));
+    if (changed) { loadMeFor(ev); applyNoPinUI(); }
     // simple courses (Finance Holiday Party): sign-up is name + PIN only, no email/IFPA fields.
     document.body.classList.toggle('simple-course', !!courseInfo(eventCourse(ev)).simple);
     // Re-draw the moment the event closes itself, so the page flips to "finished".
@@ -2285,7 +2329,7 @@
     var names = {};
     snap.forEach(function(d){ var n = d.data().name; if (typeof n === 'string' && n.trim()) names[d.id] = n.trim(); });
     PLAYER_NAMES = names;
-    if (me && names[me.key] && names[me.key] !== me.name) {
+    if (me && !me.nopin && names[me.key] && names[me.key] !== me.name) {
       me.name = names[me.key];
       try { localStorage.setItem('pingolf_me', JSON.stringify(me)); localStorage.setItem('pingolf_name', me.name); } catch(e){}
       showMe();

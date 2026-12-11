@@ -204,21 +204,21 @@ COURSES['zac-2026'] = {
 };
 // Finance Holiday Party (Rodney 2026-12-11): Mon Dec 14 at the Pinball Gallery (81 Lancaster Ave, Malvern PA;
 // lineup from Pinball Map location 6643, 81 machines). 9 holes picked for variety, oldest to newest: 1979-2024,
-// five makers (Rodney: not Labyrinth, not Grand Lizard). Easy targets for a non-pinball crowd (about half the targets these machines have on other courses).
+// five makers (Rodney: not Labyrinth, not Grand Lizard). Very easy targets (about a quarter of these machines' targets elsewhere; Rodney: super casual). No PIN (EVENT_NO_PIN).
 // simple: no email/IFPA asks anywhere (welcome step or cards). Link-only test event `finance` -> playpingolf.com/finance.
 COURSES['gallery-finance-2026'] = {
   name: "Pinball Gallery · 9 holes",
   brand: "FINANCE HOLIDAY PINGOLF", place: "Pinball Gallery, Malvern", mulligans: 1, simple: true,
   holes: [
-    {n:1, name:"Paragon", img:"paragon", target:75000, label:"75K"},
-    {n:2, name:"Seawitch", img:"seawitch", target:200000, label:"200K"},
-    {n:3, name:"Eight Ball Deluxe", img:"eight-ball-deluxe", target:250000, label:"250K"},
-    {n:4, name:"Sorcerer", img:"sorcerer", target:1500000, label:"1.5M"},
-    {n:5, name:"Fish Tales", img:"fish-tales", target:15000000, label:"15M"},
-    {n:6, name:"World Cup Soccer", img:"world-cup-soccer", target:500000000, label:"500M"},
-    {n:7, name:"Jurassic Park", img:"jurassic-park-premium", target:100000000, label:"100M"},
-    {n:8, name:"Godzilla", img:"godzilla-premium", target:200000000, label:"200M"},
-    {n:9, name:"JAWS", img:"pc-jaws", target:60000000, label:"60M"}
+    {n:1, name:"Paragon", img:"paragon", target:40000, label:"40K"},
+    {n:2, name:"Seawitch", img:"seawitch", target:100000, label:"100K"},
+    {n:3, name:"Eight Ball Deluxe", img:"eight-ball-deluxe", target:120000, label:"120K"},
+    {n:4, name:"Sorcerer", img:"sorcerer", target:750000, label:"750K"},
+    {n:5, name:"Fish Tales", img:"fish-tales", target:8000000, label:"8M"},
+    {n:6, name:"World Cup Soccer", img:"world-cup-soccer", target:250000000, label:"250M"},
+    {n:7, name:"Jurassic Park", img:"jurassic-park-premium", target:50000000, label:"50M"},
+    {n:8, name:"Godzilla", img:"godzilla-premium", target:100000000, label:"100M"},
+    {n:9, name:"JAWS", img:"pc-jaws", target:30000000, label:"30M"}
   ]
 };
 // Machine rosters per location (not courses): every machine at the venue, so a course can be
@@ -578,6 +578,12 @@ function eventEarlyPlayer(ev, key){ return !!(ev && key && (EVENT_EARLY_PLAYERS[
 // Only checked-in players can save scores to this event (firestore.rules checks it too). On the phone they tap their
 // name from the checked-in list and make a PIN (returning players enter the PIN they already have).
 var EVENT_CHECKIN = {'xgolf-2026-12-12': {fee: 5}};
+// No-PIN events (Finance Holiday Party, Rodney 2026-12-11): sign in with first name + last initial only, no PIN.
+// Players get their own keys ('<eventId>~pat s.') so they never touch the regular players/PINs; the
+// Firestore rules let anyone save scores for these keys on this event only (firestore.rules isOpenPlayWrite).
+var EVENT_NO_PIN = {'finance': true};
+function eventNoPin(ev){ return !!(ev && EVENT_NO_PIN[ev.id]); }
+function noPinKey(eventId, name){ return eventId + '~' + playerKey(name); }
 function eventCheckin(ev){ return (ev && EVENT_CHECKIN[ev.id]) || null; }
 function checkinId(eventId, key){ return eventId + '__' + key; }
 function eventTakingScores(ev){ return !!ev && ev.status === 'open' && !eventExpired(ev) && !eventNotStarted(ev); }

@@ -96,6 +96,15 @@ service cloud.firestore {
     }
 
     // A player write: current event, no organizer-only fields, signed with their PIN.
+    // No-PIN events (Finance Holiday Party, course.js EVENT_NO_PIN): first name + last initial, no PIN.
+    // Keys are '<eventId>~name' so these players never touch the regular players/PINs.
+    function isOpenPlayWrite(d) {
+      return hasValidShape(d)
+        && d.eventId == 'finance'
+        && d.playerKey.matches('^finance~.+')
+        && !('void' in d) && !('unlockId' in d) && !('editedByAdmin' in d) && !('proof' in d)
+        && eventAccepts(d);
+    }
     function isPlayerWrite(d) {
       return hasValidShape(d)
         && !('void' in d) && !('unlockId' in d) && !('editedByAdmin' in d)
@@ -152,12 +161,12 @@ service cloud.firestore {
 
     match /attempts/{attemptId} {
       allow read: if true;
-      allow create: if (isPlayerWrite(request.resource.data)
+      allow create: if ((isPlayerWrite(request.resource.data) || isOpenPlayWrite(request.resource.data))
                         && request.resource.data.ts > nowMs() - 1800000
                         && request.resource.data.ts < nowMs() + 300000)
                     || isAdminWrite(request.resource.data)
                     || isLocWrite(request.resource.data);
-      allow update: if (isPlayerWrite(request.resource.data)
+      allow update: if ((isPlayerWrite(request.resource.data) || isOpenPlayWrite(request.resource.data))
                         && resource.data.eventId == request.resource.data.eventId
                         && resource.data.playerKey == request.resource.data.playerKey
                         && resource.data.get('card', 1) == request.resource.data.get('card', 1)
@@ -175,7 +184,8 @@ service cloud.firestore {
       allow delete: if eventOpen(resource.data.eventId)
                     && !('editedByAdmin' in resource.data)
                     && inEditWindow(resource.data)
-                    && playerProved('del_' + attemptId, resource.data.playerKey);
+                    && (playerProved('del_' + attemptId, resource.data.playerKey)
+                        || (resource.data.eventId == 'finance' && resource.data.playerKey.matches('^finance~.+')));
     }
 
     // Registration table check-ins (Dec 12 tournament): written by the organizer or that event's location admin.
