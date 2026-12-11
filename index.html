@@ -88,6 +88,7 @@
   body.tv-mode .course-pick{display:none;}
   /* Dec 12 tournament: one place to go, no course switcher (Rodney 2026-12-11). */
   body.one-spot .course-pick{display:none;}
+  body.simple-course #newPlayer .field-label, body.simple-course #newPlayer input, body.simple-course #newPlayer .news-check, body.simple-course #newPlayer .email-why{display:none;}
   .tv-qr{display:none;}
   body.tv-mode header.top .inner{position:relative;padding-right:15vw;}
   body.tv-mode .tv-qr{display:flex;flex-direction:column;align-items:center;gap:.3vw;position:absolute;right:0;top:50%;transform:translateY(-50%);}
@@ -688,7 +689,7 @@
 <!-- Firebase (compat SDK: plain script-tag API, no bundler needed) -->
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
-<script src="course.js?v=2026-12-11b"></script>
+<script src="course.js?v=2026-12-11c"></script>
 <script src="objectives.js?v=2026-11-26i"></script>
 
 <script>
@@ -827,7 +828,7 @@
     // No reminder cards on home courses or Demo (Rodney 2026-11-26: they kept asking there). The optional
     // email on the "Welcome! One more step" screen still applies everywhere.
     // Also none on the Dec 12 tournament: new players only make a PIN (IFPA # is taken at the registration table).
-    var homeCourse = CURRENT_EVENT && (courseInfo(CURRENT_EVENT.course).group === 'home' || !!eventCheckin(CURRENT_EVENT));
+    var homeCourse = CURRENT_EVENT && (courseInfo(CURRENT_EVENT.course).group === 'home' || !!courseInfo(CURRENT_EVENT.course).simple || !!eventCheckin(CURRENT_EVENT));
     ask.hidden = !cfg || !me || homeCourse || emailDone(me.key);
     // Then (once) the IFPA number. One extra card at a time.
     ifpaCard.hidden = !cfg || !me || homeCourse || !ask.hidden || ifpaDone(me.key);
@@ -2211,6 +2212,8 @@
     RANK_FINISHED_FIRST = eventRanksFinishedFirst(ev);
     MULTI_CARD = !!ev.multiCard;
     document.body.classList.toggle('one-spot', !!eventCheckin(ev));
+    // simple courses (Finance Holiday Party): sign-up is name + PIN only, no email/IFPA fields.
+    document.body.classList.toggle('simple-course', !!courseInfo(eventCourse(ev)).simple);
     // Re-draw the moment the event closes itself, so the page flips to "finished".
     clearTimeout(window.closeTimer);
     var left = ev.closesAt ? ev.closesAt - Date.now() : 0;
