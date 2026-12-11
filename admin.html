@@ -97,6 +97,12 @@
   .preview{font-size:13px;color:var(--text-dim);margin-top:6px;min-height:18px;}
   .preview b{color:var(--text);}
   [hidden]{display:none !important;}
+  .reg-money{margin-top:12px;padding:10px;border:1px solid rgba(217,164,65,.45);border-radius:10px;background:rgba(217,164,65,.07);}
+  .reg-money .rm-grid,.reg-money .rm-pay{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  .reg-money .rm-pay{grid-template-columns:repeat(3,1fr);margin-top:8px;padding-top:8px;border-top:1px solid rgba(217,164,65,.3);}
+  .reg-money span{display:block;font-size:12px;opacity:.75;}
+  .reg-money b{font-size:20px;}
+  .reg-money .rm-pot b,.reg-money .rm-pay b{color:#d9a441;}
 </style>
 </head>
 <body>
@@ -143,6 +149,7 @@
       </div>
       <button class="btn primary" id="regAdd" style="margin-top:10px;width:100%;">Check in</button>
       <div class="status" id="regStatus"></div>
+      <div id="regMoney" class="reg-money"></div>
       <div id="regTable" style="margin-top:6px;"></div>
       <button class="btn sm" id="regCopy" style="margin-top:10px;">Copy list (name, IFPA, paid)</button>
     </div>
@@ -690,12 +697,26 @@
     var act = regActive().sort(function(a, b){ return (b.at || 0) - (a.at || 0); });
     var paid = act.reduce(function(t, c){ return t + (c.paid || 0); }, 0);
     $('regCount').textContent = act.length + ' checked in \u00b7 $' + paid + ' collected';
+    // Payouts (Rodney 2026-12-11): pot = money collected minus $1 IFPA fee per player checked in;
+    // 1st/2nd/3rd = 50/30/20, whole dollars, leftover dollars go to 1st.
+    var ifpaFee = act.length * 1, pot = Math.max(0, paid - ifpaFee);
+    var p2 = Math.floor(pot * 0.3), p3 = Math.floor(pot * 0.2), p1 = pot - p2 - p3;
+    var unpaid = act.filter(function(c){ return !c.paid; }).length;
+    $('regMoney').innerHTML =
+      '<div class="rm-grid">' +
+        '<div><span>Players</span><b>' + act.length + '</b></div>' +
+        '<div><span>Collected</span><b>$' + paid + '</b></div>' +
+        '<div><span>IFPA fees ($1 each)</span><b>\u2212$' + ifpaFee + '</b></div>' +
+        '<div class="rm-pot"><span>Prize pot</span><b>$' + pot + '</b></div>' +
+      '</div>' +
+      '<div class="rm-pay"><div><span>1st (50%)</span><b>$' + p1 + '</b></div><div><span>2nd (30%)</span><b>$' + p2 + '</b></div><div><span>3rd (20%)</span><b>$' + p3 + '</b></div></div>' +
+      (unpaid ? '<div class="small" style="color:#e2694f;margin-top:6px;">' + unpaid + ' checked in but NOT PAID</div>' : '');
     var thru = {};
     attempts.forEach(function(a){ if (!a.void && !a.mulligan) thru[a.playerKey] = (thru[a.playerKey] || 0) + 1; });
     var removed = regList.filter(function(c){ return c.void; });
-    $('regTable').innerHTML = (act.length ? act.map(function(c){
+    $('regTable').innerHTML = (act.length ? '<div class="dim small" style="margin:8px 0 2px;"><b>Everyone checked in</b> (newest first)</div>' + act.map(function(c, i){
       var st = thru[c.key] ? 'playing: ' + thru[c.key] + ' holes' : registered[c.key] ? 'has a PIN' : 'needs to make a PIN';
-      return '<div class="bm-row"><label><span><b>' + esc(c.name) + '</b> <span class="dim">' + (c.ifpa ? 'IFPA ' + esc(c.ifpa) : 'no IFPA') +
+      return '<div class="bm-row"><label><span><span class="dim">' + (act.length - i) + '.</span> <b>' + esc(c.name) + '</b> <span class="dim">' + (c.ifpa ? 'IFPA ' + esc(c.ifpa) : 'no IFPA') +
         ' \u00b7 ' + (c.paid ? '$' + esc(c.paid) : 'NOT PAID') + ' \u00b7 ' + esc(st) + '</span></span></label>' +
         '<button class="btn sm danger" data-regvoid="' + esc(c.key) + '">Remove</button></div>';
     }).join('') : '<div class="dim small">No one checked in yet.</div>') +
