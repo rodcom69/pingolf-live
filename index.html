@@ -86,6 +86,8 @@
   .event-note{margin-top:12px;padding:12px 14px;border-radius:10px;border:1px solid var(--gold);background:var(--surface-2);font-size:14px;line-height:1.4;}
   .event-note b{display:block;font-size:15px;margin-bottom:2px;}
   body.tv-mode .course-pick{display:none;}
+  /* Dec 12 tournament: one place to go, no course switcher (Rodney 2026-12-11). */
+  body.one-spot .course-pick{display:none;}
   .tv-qr{display:none;}
   body.tv-mode header.top .inner{position:relative;padding-right:15vw;}
   body.tv-mode .tv-qr{display:flex;flex-direction:column;align-items:center;gap:.3vw;position:absolute;right:0;top:50%;transform:translateY(-50%);}
@@ -824,7 +826,8 @@
     var ask = document.getElementById('emailAsk'), ifpaCard = document.getElementById('ifpaAsk');
     // No reminder cards on home courses or Demo (Rodney 2026-11-26: they kept asking there). The optional
     // email on the "Welcome! One more step" screen still applies everywhere.
-    var homeCourse = CURRENT_EVENT && courseInfo(CURRENT_EVENT.course).group === 'home';
+    // Also none on the Dec 12 tournament: new players only make a PIN (IFPA # is taken at the registration table).
+    var homeCourse = CURRENT_EVENT && (courseInfo(CURRENT_EVENT.course).group === 'home' || !!eventCheckin(CURRENT_EVENT));
     ask.hidden = !cfg || !me || homeCourse || emailDone(me.key);
     // Then (once) the IFPA number. One extra card at a time.
     ifpaCard.hidden = !cfg || !me || homeCourse || !ask.hidden || ifpaDone(me.key);
@@ -2094,6 +2097,9 @@
   function unlocksHome(e){ return isHomeEvent(e) && !courseInfo(e.course).demo; }
   function wantedEventId(){
     if (linkedEventId) return linkedEventId;
+    // While the Dec 12 tournament is taking scores, playpingolf.com goes straight there (one place to go).
+    var regEv = EVENTS.find(function(e){ return eventCheckin(e) && eventTakingScores(e); });
+    if (regEv) return regEv.id;
     if (homeLink) {
       // The last home course this phone used, else the first open one (Rodney C.).
       var last = null; try { last = localStorage.getItem('pingolf_home_event'); } catch(e){}
@@ -2204,6 +2210,7 @@
     CURRENT_EVENT_LABEL = eventTitle(ev);
     RANK_FINISHED_FIRST = eventRanksFinishedFirst(ev);
     MULTI_CARD = !!ev.multiCard;
+    document.body.classList.toggle('one-spot', !!eventCheckin(ev));
     // Re-draw the moment the event closes itself, so the page flips to "finished".
     clearTimeout(window.closeTimer);
     var left = ev.closesAt ? ev.closesAt - Date.now() : 0;
