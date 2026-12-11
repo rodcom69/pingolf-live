@@ -706,7 +706,7 @@
     // Payouts (Rodney 2026-12-11): pot = money collected minus $1 IFPA fee per player checked in.
     // Pay top 3 (50/30/20) or top 4 (50/25/15/10), switchable here; whole dollars, leftover dollars go to 1st.
     var ifpaFee = act.length * 1, pot = Math.max(0, paid - ifpaFee);
-    var places = localStorage.getItem('pingolf_payplaces') === '4' ? 4 : 3;
+    var places = localStorage.getItem('pingolf_payplaces') === '3' ? 3 : 4;
     var pcts = places === 4 ? [50, 25, 15, 10] : [50, 30, 20];
     var pays = pcts.map(function(p){ return Math.floor(pot * p / 100); });
     pays[0] += pot - pays.reduce(function(a, b){ return a + b; }, 0);

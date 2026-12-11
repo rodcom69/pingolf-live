@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pingolf Dec 12 · Prize Pool</title>
+<link rel="icon" href="/icons/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+  /* Live prize pool for the venue TV (AbleSign). Reads checkins for the Dec 12 event in real time.
+     Pot = money collected minus $1 IFPA fee per player checked in; same math as the admin Registration table.
+     Payout split: ?places=3 (50/30/20) or default 4 (50/25/15/10, Rodney 2026-12-11). */
+  :root{--bg:#14120e;--text:#f3e6c8;--dim:#b9a98a;--gold:#d9a441;--green:#3fae6e;}
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;overflow:hidden;}
+  .wrap{height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:4vh 5vw;text-align:center;
+    background:radial-gradient(ellipse at 50% 35%,rgba(217,164,65,.16),transparent 60%);}
+  .brand{font-family:Teko,Impact,sans-serif;font-weight:600;color:var(--gold);font-size:4.2vh;letter-spacing:.06em;line-height:1;}
+  .label{font-family:Teko,Impact,sans-serif;font-weight:700;font-size:9vh;line-height:.9;margin-top:1.5vh;letter-spacing:.02em;}
+  .pot{font-family:Teko,Impact,sans-serif;font-weight:700;color:var(--gold);font-size:30vh;line-height:.85;margin-top:1vh;
+    text-shadow:0 0 6vh rgba(217,164,65,.35);transition:transform .4s;}
+  .pot.bump{transform:scale(1.06);}
+  .sub{font-size:3vh;color:var(--dim);margin-top:1vh;font-weight:600;}
+  .pays{display:flex;gap:2.2vw;margin-top:5vh;width:100%;max-width:1500px;}
+  .pay{flex:1;border:2px solid rgba(217,164,65,.45);border-radius:2vh;padding:2.2vh 1vw;background:rgba(217,164,65,.07);}
+  .pay:first-child{border-color:var(--gold);background:rgba(217,164,65,.16);}
+  .pay span{display:block;font-size:2.8vh;font-weight:700;color:var(--dim);}
+  .pay b{display:block;font-family:Teko,Impact,sans-serif;font-size:11vh;line-height:.95;margin-top:.6vh;}
+  .foot{margin-top:5vh;font-size:3vh;font-weight:700;}
+  .foot em{font-style:normal;color:var(--green);}
+  .bar{position:fixed;left:0;right:0;bottom:0;height:1.2vh;background:var(--gold);}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="brand">X-GOLF PINGOLF TOURNAMENT &middot; SAT DEC 12</div>
+  <div class="label">PRIZE POOL</div>
+  <div class="pot" id="pot">$0</div>
+  <div class="sub" id="sub">Loading&hellip;</div>
+  <div class="pays" id="pays"></div>
+  <div class="foot">$5 entry &middot; check in at the registration table &middot; <em>playpingolf.com/dec12</em></div>
+</div>
+<div class="bar"></div>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+<script src="/course.js?v=2026-12-11b"></script>
+<script>
+(function(){
+  var EVENT_ID = 'xgolf-2026-12-12';
+  var IFPA_FEE = 1;
+  var places = new URLSearchParams(location.search).get('places') === '3' ? 3 : 4;
+  var pcts = places === 4 ? [50, 25, 15, 10] : [50, 30, 20];
+  var ords = ['1st', '2nd', '3rd', '4th'];
+  firebase.initializeApp(firebaseConfig);
+  var db = firebase.firestore();
+  var lastPot = null;
+  function render(list){
+    var act = list.filter(function(c){ return !c.void; });
+    var paid = act.reduce(function(t, c){ return t + (Number(c.paid) || 0); }, 0);
+    var pot = Math.max(0, paid - act.length * IFPA_FEE);
+    var pays = pcts.map(function(p){ return Math.floor(pot * p / 100); });
+    pays[0] += pot - pays.reduce(function(a, b){ return a + b; }, 0);
+    var el = document.getElementById('pot');
+    el.textContent = '$' + pot;
+    if (lastPot !== null && pot !== lastPot) { el.classList.add('bump'); setTimeout(function(){ el.classList.remove('bump'); }, 450); }
+    lastPot = pot;
+    document.getElementById('sub').textContent = act.length + (act.length === 1 ? ' player' : ' players') + ' checked in · grows with every entry';
+    document.getElementById('pays').innerHTML = pays.map(function(v, i){
+      return '<div class="pay"><span>' + ords[i] + ' place</span><b>$' + v + '</b></div>';
+    }).join('');
+  }
+  db.collection('checkins').where('eventId', '==', EVENT_ID).onSnapshot(function(snap){
+    render(snap.docs.map(function(d){ return d.data(); }));
+  }, function(){ document.getElementById('sub').textContent = 'Reconnecting…'; });
+  // AbleSign may keep the page open for hours: reload every 3 hours to pick up changes.
+  setTimeout(function(){ if (navigator.onLine) location.reload(); }, 3 * 3600 * 1000);
+})();
+</script>
+</body></html>
