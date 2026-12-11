@@ -689,6 +689,12 @@
   // ---------- Board ----------
   // ---------- Registration table ----------
   function regActive(){ return regList.filter(function(c){ return !c.void; }); }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-payplaces]');
+    if (!b) return;
+    localStorage.setItem('pingolf_payplaces', b.getAttribute('data-payplaces'));
+    renderReg();
+  });
   function renderReg(){
     var ev = currentEvent, cfg = eventCheckin(ev);
     $('regCard').hidden = !cfg;
@@ -697,10 +703,14 @@
     var act = regActive().sort(function(a, b){ return (b.at || 0) - (a.at || 0); });
     var paid = act.reduce(function(t, c){ return t + (c.paid || 0); }, 0);
     $('regCount').textContent = act.length + ' checked in \u00b7 $' + paid + ' collected';
-    // Payouts (Rodney 2026-12-11): pot = money collected minus $1 IFPA fee per player checked in;
-    // 1st/2nd/3rd = 50/30/20, whole dollars, leftover dollars go to 1st.
+    // Payouts (Rodney 2026-12-11): pot = money collected minus $1 IFPA fee per player checked in.
+    // Pay top 3 (50/30/20) or top 4 (40/30/20/10), switchable here; whole dollars, leftover dollars go to 1st.
     var ifpaFee = act.length * 1, pot = Math.max(0, paid - ifpaFee);
-    var p2 = Math.floor(pot * 0.3), p3 = Math.floor(pot * 0.2), p1 = pot - p2 - p3;
+    var places = localStorage.getItem('pingolf_payplaces') === '4' ? 4 : 3;
+    var pcts = places === 4 ? [40, 30, 20, 10] : [50, 30, 20];
+    var pays = pcts.map(function(p){ return Math.floor(pot * p / 100); });
+    pays[0] += pot - pays.reduce(function(a, b){ return a + b; }, 0);
+    var ords = ['1st', '2nd', '3rd', '4th'];
     var unpaid = act.filter(function(c){ return !c.paid; }).length;
     $('regMoney').innerHTML =
       '<div class="rm-grid">' +
@@ -709,7 +719,10 @@
         '<div><span>IFPA fees ($1 each)</span><b>\u2212$' + ifpaFee + '</b></div>' +
         '<div class="rm-pot"><span>Prize pot</span><b>$' + pot + '</b></div>' +
       '</div>' +
-      '<div class="rm-pay"><div><span>1st (50%)</span><b>$' + p1 + '</b></div><div><span>2nd (30%)</span><b>$' + p2 + '</b></div><div><span>3rd (20%)</span><b>$' + p3 + '</b></div></div>' +
+      '<div class="rm-pay" style="grid-template-columns:repeat(' + places + ',1fr);">' + pays.map(function(v, i){
+        return '<div><span>' + ords[i] + ' (' + pcts[i] + '%)</span><b>$' + v + '</b></div>'; }).join('') + '</div>' +
+      '<div class="small" style="margin-top:8px;">Pay: <button class="btn sm' + (places === 3 ? ' primary' : '') + '" data-payplaces="3">Top 3</button> ' +
+        '<button class="btn sm' + (places === 4 ? ' primary' : '') + '" data-payplaces="4">Top 4</button></div>' +
       (unpaid ? '<div class="small" style="color:#e2694f;margin-top:6px;">' + unpaid + ' checked in but NOT PAID</div>' : '');
     var thru = {};
     attempts.forEach(function(a){ if (!a.void && !a.mulligan) thru[a.playerKey] = (thru[a.playerKey] || 0) + 1; });
