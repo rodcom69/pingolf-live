@@ -346,6 +346,9 @@
   .lb-row{cursor:pointer;}
   .lb-row.mine{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent), var(--shadow);}
   .lb-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .lb-row.waiting{opacity:.75;}
+  .st-wait{color:var(--text-dim);}
+  .tv-board tr.tv-waiting td{opacity:.7;}
   .lb-name .lb-card{font-weight:600;font-size:12px;color:var(--text-dim);margin-left:5px;}
   .lb-score{text-align:right;flex-shrink:0;}
   .lb-score{white-space:nowrap;font-family:"Teko",sans-serif;line-height:1;}
@@ -1654,6 +1657,17 @@
     });
     return by;
   }
+  // Registration-table events: players checked in at the table show on the boards right away, below everyone
+  // who has started, even before they make a PIN or enter a hole (Rodney 2026-12-11).
+  function waitingCheckins(players, hidden){
+    if (!eventCheckin(CURRENT_EVENT)) return [];
+    hidden = hidden || (CURRENT_EVENT && CURRENT_EVENT.hiddenPlayers) || [];
+    var have = {};
+    players.forEach(function(p){ have[p.key] = true; });
+    return Object.keys(CHECKINS).filter(function(k){ return !have[k] && (hidden.indexOf(k) === -1 || (me && me.key === k)); })
+      .map(function(k){ return {key: k, name: PLAYER_NAMES[k] || CHECKINS[k].name}; })
+      .sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); });
+  }
   // Card number "(2)" only for players with more than one card on this board.
   function cardCounts(players){
     var c = {};
@@ -1700,10 +1714,17 @@
     });
     players.sort(rankPlayers);
     var places = placeLabels(players);
+    var waiting = waitingCheckins(players);
 
     var list = document.getElementById('lbList');
     var hint = document.getElementById('lbHint');
     var legend = document.getElementById('lbLegend'), holesHead = document.getElementById('lbHoles');
+    if (!players.length && waiting.length){
+      hint.textContent = 'Checked in and ready to play';
+      legend.innerHTML = ''; holesHead.innerHTML = '';
+      list.innerHTML = waitingRowsHtml(waiting);
+      return;
+    }
     if (!players.length){
       hint.textContent = '';
       legend.innerHTML = ''; holesHead.innerHTML = '';
@@ -1757,6 +1778,18 @@
       });
       list.appendChild(row);
     });
+    if (waiting.length) list.insertAdjacentHTML('beforeend', waitingRowsHtml(waiting));
+  }
+  function waitingRowsHtml(waiting){
+    return waiting.map(function(p){
+      var mine = !!(me && me.key === p.key);
+      return '<div class="lb-row waiting' + (mine ? ' mine' : '') + '"><div class="lb-top">' +
+        '<div class="lb-rank">\u2013</div>' +
+        '<div class="lb-who" style="flex:1;min-width:0;"><div class="lb-name">' + esc(mine ? p.name : shortName(p.name)) + '</div>' +
+        '<div class="lb-thru"><span class="st-wait">Checked in \u00b7 not started</span></div></div>' +
+        '<div class="lb-score tnum"><span class="lb-tot">\u2013</span></div>' +
+        '</div></div>';
+    }).join('');
   }
 
   // Strokes counted on these holes ('' if none played yet), like OUT/IN on a golf card.
@@ -1796,7 +1829,9 @@
       var res = scoreRound(p.attempts, holes.length, closed, down, mulls, pick);
       return {key:p.key, card:p.card, name:p.name, attempts:p.attempts, res:res};
     });
-    if (!players.length) return '';
+    // Checked-in players who haven't started (current event only, not History).
+    var waiting = attemptsList === allAttempts ? waitingCheckins(players, hidden) : [];
+    if (!players.length && !waiting.length) return '';
     players.sort(rankPlayers);
     var counts = cardCounts(players);
     var places = placeLabels(players);
@@ -1826,6 +1861,14 @@
         '<td class="tv-thru-cell">' + p.res.thru + '</td>' +
         cells +
         '<td><span class="tv-total-val">' + p.res.total + '</span><span class="tv-topar">(' + fmtPar(p.res.toPar) + ')</span></td>' +
+      '</tr>';
+    }).join('') + waiting.map(function(p){
+      return '<tr class="tv-waiting">' +
+        '<td class="tv-rank">\u2013</td>' +
+        '<td class="tv-name">' + esc(shortName(p.name)) + '</td>' +
+        '<td class="tv-thru-cell">0</td>' +
+        holes.map(function(h){ return isHoleClosed(h.n, closed) ? '<td class="tv-cell removed">\u2716</td>' : '<td class="tv-cell">&mdash;</td>'; }).join('') +
+        '<td><span class="tv-total-val">\u2013</span></td>' +
       '</tr>';
     }).join('');
 
@@ -2183,7 +2226,7 @@
         snap.docs.forEach(function(d){ var c = d.data(); if (!c.void && c.key) CHECKINS[c.key] = c; });
         checkinsReady = true;
         if (regChosen && !CHECKINS[regChosen]) regChosen = null;
-        showMe(); renderScoreTab();
+        showMe(); renderScoreTab(); renderLeaderboard(); renderTvBoard();
       }, function(){});
     }
     useCourse(ev.course, ev.removedHoles || [], ev.closedHoles || []);
