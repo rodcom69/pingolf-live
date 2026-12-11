@@ -203,8 +203,8 @@ COURSES['zac-2026'] = {
   ]
 };
 // Finance Holiday Party (Rodney 2026-12-11): Mon Dec 14 at the Pinball Gallery (81 Lancaster Ave, Malvern PA;
-// lineup from Pinball Map location 6643, 81 machines). 9 holes picked for variety, oldest to newest: 1979-2023,
-// six makers. Easy targets for a non-pinball crowd (about half the targets these machines have on other courses).
+// lineup from Pinball Map location 6643, 81 machines). 9 holes picked for variety, oldest to newest: 1979-2024,
+// five makers (Rodney: not Labyrinth, not Grand Lizard). Easy targets for a non-pinball crowd (about half the targets these machines have on other courses).
 // simple: no email/IFPA asks anywhere (welcome step or cards). Link-only test event `finance` -> playpingolf.com/finance.
 COURSES['gallery-finance-2026'] = {
   name: "Pinball Gallery · 9 holes",
@@ -213,11 +213,11 @@ COURSES['gallery-finance-2026'] = {
     {n:1, name:"Paragon", img:"paragon", target:75000, label:"75K"},
     {n:2, name:"Seawitch", img:"seawitch", target:200000, label:"200K"},
     {n:3, name:"Eight Ball Deluxe", img:"eight-ball-deluxe", target:250000, label:"250K"},
-    {n:4, name:"Grand Lizard", img:"grand-lizard", target:1000000, label:"1M"},
+    {n:4, name:"Sorcerer", img:"sorcerer", target:1500000, label:"1.5M"},
     {n:5, name:"Fish Tales", img:"fish-tales", target:15000000, label:"15M"},
     {n:6, name:"World Cup Soccer", img:"world-cup-soccer", target:500000000, label:"500M"},
     {n:7, name:"Jurassic Park", img:"jurassic-park-premium", target:100000000, label:"100M"},
-    {n:8, name:"Jim Henson's Labyrinth", img:"labyrinth", target:25000000, label:"25M"},
+    {n:8, name:"Godzilla", img:"godzilla-premium", target:200000000, label:"200M"},
     {n:9, name:"JAWS", img:"pc-jaws", target:60000000, label:"60M"}
   ]
 };
