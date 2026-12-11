@@ -547,7 +547,14 @@ var STARTER_EVENTS = [
 var EVENT_STATUSES = ['upcoming', 'open', 'closed'];
 // closesAt (ms since 1970) = the event stops taking scores at that moment by itself.
 function eventExpired(ev){ return !!(ev && ev.closesAt && Date.now() >= ev.closesAt); }
-function eventTakingScores(ev){ return !!ev && ev.status === 'open' && !eventExpired(ev); }
+// Early access (Rodney 2026-12-11): Dec 12 is set to Open the day before so the organizer can check it on his phone.
+// Until opensAt it takes scores only from the player keys in EVENT_EARLY_PLAYERS; everyone else sees "starts at noon"
+// and stays on the Practice Open (the dropdown and the bare site skip it until then). Same moment the Practice Open closes.
+var EVENT_OPENS_AT = {'xgolf-2026-12-12': 1797094800000};
+var EVENT_EARLY_PLAYERS = {'xgolf-2026-12-12': ['rodney']};
+function eventNotStarted(ev){ return !!(ev && EVENT_OPENS_AT[ev.id] && Date.now() < EVENT_OPENS_AT[ev.id]); }
+function eventEarlyPlayer(ev, key){ return !!(ev && key && (EVENT_EARLY_PLAYERS[ev.id] || []).indexOf(key) >= 0); }
+function eventTakingScores(ev){ return !!ev && ev.status === 'open' && !eventExpired(ev) && !eventNotStarted(ev); }
 function fmtClosesAt(ev){
   var d = new Date(ev.closesAt);
   return d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'}) + ' at ' +

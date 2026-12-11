@@ -674,7 +674,7 @@
 <!-- Firebase (compat SDK: plain script-tag API, no bundler needed) -->
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
-<script src="course.js?v=2026-12-06b"></script>
+<script src="course.js?v=2026-12-11a"></script>
 <script src="objectives.js?v=2026-11-26i"></script>
 
 <script>
@@ -689,7 +689,12 @@
   var CURRENT_EVENT = null;      // the event this phone is looking at
   var CURRENT_EVENT_ID = null;
   var CURRENT_EVENT_LABEL = '';
-  function eventIsOpen(){ return eventTakingScores(CURRENT_EVENT); }
+  function eventIsOpen(){
+    var ev = CURRENT_EVENT;
+    if (eventTakingScores(ev)) return true;
+    // Before opensAt, only the early-access players (the organizer) can enter scores.
+    return !!(ev && ev.status === 'open' && !eventExpired(ev) && eventNotStarted(ev) && me && eventEarlyPlayer(ev, me.key));
+  }
 
   var allAttempts = [];
   var currentHole = null;
@@ -2037,6 +2042,14 @@
     }
     if (!ev || eventTakingScores(ev)) { note.hidden = true; return; }
     note.hidden = false;
+    if (ev.status === 'open' && eventNotStarted(ev)) {
+      // Set to Open early for the organizer: everyone else sees when it starts and a way back to the Practice Open.
+      var practice = openEventElsewhere(ev.id);
+      note.innerHTML = '<b>Starts ' + esc(fmtEventDate(ev)) + (ev.time ? ' at ' + esc(ev.time.toLowerCase()) : '') + '</b>' +
+        'Scores for this event open then. ' + (practice ? esc(practice.name) + ' is still open until then.' : 'You can sign in and look at the targets now.') +
+        (practice ? '<button class="signin-btn go-open" data-ev="' + esc(practice.id) + '" style="margin-top:10px;">Go to ' + esc(eventTitle(practice)) + ' \u2192</button>' : '');
+      return;
+    }
     note.innerHTML = ev.status === 'upcoming'
       ? '<b>Not open yet</b>Scoring opens ' + (ev.date ? 'on ' + esc(fmtEventDate(ev)) : 'when the event starts') + '. You can sign in and look at the targets now.'
       : '<b>This event is finished</b>Scores are final. See the Leaderboard tab.';
@@ -2064,6 +2077,10 @@
     clearTimeout(window.closeTimer);
     var left = ev.closesAt ? ev.closesAt - Date.now() : 0;
     if (left > 0 && left < 2147483647) window.closeTimer = setTimeout(function(){ showEventInfo(); renderAll(); }, left + 1000);
+    // ...and the moment an early-opened event starts for everyone.
+    clearTimeout(window.openTimer);
+    var until = EVENT_OPENS_AT[ev.id] ? EVENT_OPENS_AT[ev.id] - Date.now() : 0;
+    if (until > 0 && until < 2147483647) window.openTimer = setTimeout(function(){ showEventInfo(); renderAll(); }, until + 1000);
     if (remember) { try { localStorage.setItem('pingolf_event', ev.id); localStorage.setItem('pingolf_event_day', localToday()); } catch(e){} }
     if (ev.test && !eventListed(ev)) addMyEvent(ev.id);
     if (unlocksHome(ev)) { try { localStorage.setItem('pingolf_home', '1'); localStorage.setItem('pingolf_home_event', ev.id); } catch(e){} }
