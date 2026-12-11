@@ -403,7 +403,7 @@
     function startEvents(){
     db.collection('events').onSnapshot(function(snap){
       ALL_EVENT_IDS = snap.docs.map(function(d){ return d.id; });
-      EVENTS = sortEvents(snap.docs.map(function(d){ var e = d.data(); e.id = d.id; e.course = eventCourse(e); return e; })).filter(myEvent);
+      EVENTS = sortEvents(snap.docs.map(function(d){ var e = d.data(); e.id = d.id; e.dbCourse = e.course; e.course = eventCourse(e); return e; })).filter(myEvent);
       backfillLoc();
       eventsSeen = true;
       renderEventList();
@@ -507,7 +507,10 @@
     if (typeof ev.multiCard === 'boolean') d.multiCard = ev.multiCard; // the event sheet's Multiple cards box
     // events/{id}.loc = the course's location; the rules use it to decide which location admin may change it.
     d.loc = live.loc != null && LOC ? live.loc : courseLoc(d.course);
-    if (LOC && live.id) { d.course = live.course; d.test = !!live.test; }
+    // Save the course the database has (Dec 12 says xgolf-2026-12 there; EVENT_COURSE swaps in its targets only when
+    // read). Writing the swapped id made every location-admin save fail: the rules forbid changing the course.
+    if (live.dbCourse && d.course === live.course) d.course = live.dbCourse;
+    if (LOC && live.id) { d.course = live.dbCourse || live.course; d.test = !!live.test; }
     return adminBatch(function(batch, stamp){
       d.unlockId = stamp.unlockId;
       batch.set(db.collection('events').doc(id), d);
