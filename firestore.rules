@@ -35,7 +35,13 @@ service cloud.firestore {
       return ev.status == 'open'
         && (!('closedHoles' in ev) || !(d.hole in ev.closedHoles))
         && (!('removedHoles' in ev) || !(d.hole in ev.removedHoles))
-        && (!('closesAt' in ev) || request.time.toMillis() < ev.closesAt);
+        && (!('closesAt' in ev) || request.time.toMillis() < ev.closesAt)
+        && (d.eventId != 'xgolf-2026-12-12' || checkedIn(d.eventId, d.playerKey));
+    }
+    // Dec 12 tournament registration table: the player was checked in (paid) at the table, and not removed.
+    function checkedIn(eventId, key) {
+      return exists(db('checkins/' + eventId + '__' + key))
+        && get(db('checkins/' + eventId + '__' + key)).data.get('void', false) != true;
     }
     function nowMs() {
       return request.time.toMillis();
@@ -170,6 +176,27 @@ service cloud.firestore {
                     && !('editedByAdmin' in resource.data)
                     && inEditWindow(resource.data)
                     && playerProved('del_' + attemptId, resource.data.playerKey);
+    }
+
+    // Registration table check-ins (Dec 12 tournament): written by the organizer or that event's location admin.
+    // Doc id = <eventId>__<playerKey>. Anyone can read them (the phone shows the checked-in names). Removed = void.
+    match /checkins/{checkinId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['eventId', 'key', 'name', 'ifpa', 'paid', 'void', 'at', 'unlockId'])
+                    && request.resource.data.eventId is string
+                    && request.resource.data.key is string && request.resource.data.key.size() > 0 && request.resource.data.key.size() <= 40
+                    && checkinId == request.resource.data.eventId + '__' + request.resource.data.key
+                    && validName(request.resource.data.name)
+                    && (!('ifpa' in request.resource.data) || (request.resource.data.ifpa is int
+                        && request.resource.data.ifpa > 0 && request.resource.data.ifpa < 10000000))
+                    && (!('paid' in request.resource.data) || (request.resource.data.paid is int
+                        && request.resource.data.paid >= 0 && request.resource.data.paid <= 1000))
+                    && (!('void' in request.resource.data) || request.resource.data.void is bool)
+                    && request.resource.data.at is int
+                    && (adminProved(request.resource.data)
+                        || locProved(request.resource.data.get('unlockId', ''),
+                                     get(db('events/' + request.resource.data.eventId)).data.get('loc', '')));
+      allow delete: if false;
     }
 
     // Registered players (names only; anyone can see who has signed up).

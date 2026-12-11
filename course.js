@@ -554,6 +554,13 @@ var EVENT_OPENS_AT = {'xgolf-2026-12-12': 1797094800000};
 var EVENT_EARLY_PLAYERS = {'xgolf-2026-12-12': ['rodney']};
 function eventNotStarted(ev){ return !!(ev && EVENT_OPENS_AT[ev.id] && Date.now() < EVENT_OPENS_AT[ev.id]); }
 function eventEarlyPlayer(ev, key){ return !!(ev && key && (EVENT_EARLY_PLAYERS[ev.id] || []).indexOf(key) >= 0); }
+// Registration table (Rodney 2026-12-11, Dec 12 tournament ONLY): players pay the entry fee at the table and the
+// organizer checks them in on the admin page (name + optional IFPA #), which writes checkins/{eventId}__{playerKey}.
+// Only checked-in players can save scores to this event (firestore.rules checks it too). On the phone they tap their
+// name from the checked-in list and make a PIN (returning players enter the PIN they already have).
+var EVENT_CHECKIN = {'xgolf-2026-12-12': {fee: 5}};
+function eventCheckin(ev){ return (ev && EVENT_CHECKIN[ev.id]) || null; }
+function checkinId(eventId, key){ return eventId + '__' + key; }
 function eventTakingScores(ev){ return !!ev && ev.status === 'open' && !eventExpired(ev) && !eventNotStarted(ev); }
 function fmtClosesAt(ev){
   var d = new Date(ev.closesAt);

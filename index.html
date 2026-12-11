@@ -127,6 +127,10 @@
   .forgot-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
   .forgot-list button{text-align:left;padding:10px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;}
   .forgot-list .none{font-size:13px;color:var(--text-dim);}
+  /* Registration table (Dec 12): tap your name from the checked-in list. */
+  .reg-list{max-height:320px;overflow-y:auto;}
+  .reg-list button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset;}
+  .reg-list button small{display:block;font-weight:500;font-size:12px;color:var(--text-dim);}
   .forgot-pin{font-size:13.5px;color:var(--text);}
   .forgot-link.small{font-size:12.5px;margin-top:4px;}
   .np-title{font-family:"Teko",Impact,sans-serif;font-size:26px;line-height:1.1;}
@@ -514,7 +518,12 @@
     <div class="name-card">
       <div id="signInWrap">
         <div id="signInMain">
-          <label class="field-label" for="nameInput">Your name</label>
+          <div id="regPick" hidden>
+            <label class="field-label" for="regSearch">Checked in at the table? Tap your name</label>
+            <input type="text" id="regSearch" placeholder="Start typing your name" autocomplete="off" maxlength="40">
+            <div class="forgot-list reg-list" id="regList"></div>
+          </div>
+          <label class="field-label" for="nameInput" id="nameLabel">Your name</label>
           <input type="text" id="nameInput" placeholder="First and last name" autocomplete="off" maxlength="40">
           <label class="field-label" for="codeInput" style="margin-top:10px;">4-digit PIN</label>
           <input type="text" id="codeInput" inputmode="numeric" pattern="[0-9]*" placeholder="••••" autocomplete="off" maxlength="4" class="pin-input">
@@ -674,7 +683,7 @@
 <!-- Firebase (compat SDK: plain script-tag API, no bundler needed) -->
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
-<script src="course.js?v=2026-12-11a"></script>
+<script src="course.js?v=2026-12-11b"></script>
 <script src="objectives.js?v=2026-11-26i"></script>
 
 <script>
@@ -691,10 +700,14 @@
   var CURRENT_EVENT_LABEL = '';
   function eventIsOpen(){
     var ev = CURRENT_EVENT;
-    if (eventTakingScores(ev)) return true;
     // Before opensAt, only the early-access players (the organizer) can enter scores.
-    return !!(ev && ev.status === 'open' && !eventExpired(ev) && eventNotStarted(ev) && me && eventEarlyPlayer(ev, me.key));
+    var open = eventTakingScores(ev) ||
+      !!(ev && ev.status === 'open' && !eventExpired(ev) && eventNotStarted(ev) && me && eventEarlyPlayer(ev, me.key));
+    return open && checkedInOk();
   }
+  // Registration-table events (Dec 12): only players checked in at the table can play.
+  var CHECKINS = {}, checkinsReady = false, checkinUnsub = null, regChosen = null;
+  function checkedInOk(){ return !eventCheckin(CURRENT_EVENT) || !!(me && CHECKINS[me.key]); }
 
   var allAttempts = [];
   var currentHole = null;
@@ -759,7 +772,42 @@
     document.getElementById('meRow').hidden = !me;
     document.getElementById('meName').textContent = me ? me.name + (MULTI_CARD ? ' \u00b7 Card ' + myCardNo() : '') : '';
     showEmailUI();
+    renderRegPick();
+    showEventInfo();
   }
+  // Registration table sign-in: the checked-in names replace the free-typed name box.
+  function renderRegPick(){
+    var on = !!eventCheckin(CURRENT_EVENT) && !me;
+    document.getElementById('regPick').hidden = !on;
+    document.getElementById('nameLabel').hidden = on;
+    nameInput.hidden = on;
+    if (!on) return;
+    var q = document.getElementById('regSearch').value.trim().toLowerCase(), words = q ? q.split(/\s+/) : [];
+    var list = Object.keys(CHECKINS).map(function(k){ return CHECKINS[k]; }).filter(function(c){
+      var n = String(c.name).toLowerCase();
+      return words.every(function(w){ return n.indexOf(w) !== -1 || c.key.indexOf(w) !== -1; });
+    }).sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); });
+    var fee = eventCheckin(CURRENT_EVENT).fee;
+    document.getElementById('regList').innerHTML = !checkinsReady ? '<div class="none">Loading the check-in list\u2026</div>'
+      : (list.map(function(c){
+          return '<button type="button" data-key="' + esc(c.key) + '"' + (c.key === regChosen ? ' class="on"' : '') + '>' + esc(c.name) +
+            '<small>' + (PLAYER_NAMES[c.key] ? 'Returning player: enter your PIN' : 'New: make up a 4-digit PIN') + '</small></button>';
+        }).join('') +
+        '<div class="none">' + (list.length ? 'Not on the list? ' : (q ? 'No checked-in player by that name. ' : 'No one is checked in yet. ')) +
+        'Check in at the registration table' + (fee ? ' ($' + fee + ')' : '') + ' first.</div>');
+  }
+  document.getElementById('regSearch').addEventListener('input', renderRegPick);
+  document.getElementById('regList').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-key]'); if (!b) return;
+    regChosen = b.dataset.key;
+    var c = CHECKINS[regChosen];
+    nameInput.value = c ? c.name : '';
+    renderRegPick();
+    signInNote(PLAYER_NAMES[regChosen]
+      ? 'Hi ' + (c ? c.name : '') + '! Enter your 4-digit PIN.'
+      : 'Hi ' + (c ? c.name : '') + '! Make up a 4-digit PIN and remember it. You\u2019ll use it all day.', false);
+    codeInput.focus();
+  });
 
   // ---------- Emails (every event; checkbox wording per course via courseEmail) ----------
   // Stored in playerContacts/{key}, which no web page can read (only the organizer's Google account, from admin).
@@ -944,7 +992,10 @@
     var name = nameInput.value.trim().replace(/\s+/g, ' ').slice(0, 40);
     var code = codeInput.value.trim();
     if (!name) { signInNote('Type your name first.', true); nameInput.focus(); return; }
+    var reg = eventCheckin(CURRENT_EVENT);
+    if (reg && !(regChosen && CHECKINS[regChosen])) { signInNote('Tap your name in the list first. Not there? Check in at the registration table.', true); return; }
     if (!/^[0-9]{4}$/.test(code)) { signInNote('Your PIN is 4 digits.', true); codeInput.focus(); return; }
+    if (reg) { regSignIn(CHECKINS[regChosen], code, this); return; }
     var key = playerKey(name);
     // A player whose board name was lengthened in admin (signed up as "Rodney", shows as "Rodney Comegys")
     // can type either one: the full board name finds the original sign-up, so it never makes a second player.
@@ -971,6 +1022,35 @@
       signInNote('Could not reach the scoreboard (' + err.message + '). Try again.', true);
     });
   });
+
+  // Registration table sign-in: a returning player checks their PIN; a new one is created right here with the
+  // PIN they just made up (no welcome step; the IFPA # given at the table is saved to their contact record).
+  function regSignIn(c, code, btn){
+    btn.disabled = true; signInNote('Checking\u2026');
+    db.collection('players').doc(c.key).get().then(function(snap){
+      var batch = db.batch();
+      if (snap.exists) {
+        batch.set(proofRef(), {playerKey: c.key, pin: code, at: FV.serverTimestamp()});
+        return batch.commit().then(function(){ btn.disabled = false; signInNote(''); regChosen = null; signedIn(c.key, snap.data().name || c.name, code); }, function(){
+          btn.disabled = false;
+          signInNote('That PIN doesn\u2019t match ' + (snap.data().name || c.name) + '. Try again, or ask at the registration table to reset it.', true);
+        });
+      }
+      batch.set(db.collection('players').doc(c.key), {name: c.name, at: FV.serverTimestamp()});
+      batch.set(db.collection('playerSecrets').doc(c.key), {pin: code});
+      return batch.commit().then(function(){
+        btn.disabled = false; signInNote(''); regChosen = null;
+        try { if (c.ifpa) localStorage.setItem(ifpaDoneKey(c.key), 'saving'); } catch(e){}
+        signedIn(c.key, c.name, code, '', false, c.ifpa || 0);
+      }, function(){
+        btn.disabled = false;
+        signInNote('Could not set up ' + c.name + '. Check your signal and try again, or ask at the registration table.', true);
+      });
+    }).catch(function(err){
+      btn.disabled = false;
+      signInNote('Could not reach the scoreboard (' + err.message + '). Try again.', true);
+    });
+  }
 
   // Step 2 (new players only): check the name, give an email (required), create the player.
   function openNewPlayer(name, key, code){
@@ -1038,8 +1118,8 @@
     me = null;
     try { localStorage.removeItem('pingolf_me'); } catch(e){}
     nameInput.value = ''; codeInput.value = '';
-    pendingNew = null; showSignInStep('main');
-    signInNote('Enter your name and your 4-digit PIN.');
+    pendingNew = null; regChosen = null; showSignInStep('main');
+    signInNote(eventCheckin(CURRENT_EVENT) ? 'Tap your name, then enter your PIN.' : 'Enter your name and your 4-digit PIN.');
     showMe(); renderScoreTab(); renderLeaderboard();
   });
   showMe();
@@ -2035,6 +2115,14 @@
     var when = ev && ev.closesAt ? 'open until ' + fmtClosesAt(ev) : ev && eventWhen(ev);
     document.getElementById('eventSub').textContent = ev ? [ev.location, when, 'lowest total wins'].filter(Boolean).join(' \u00b7 ') : '';
     var note = document.getElementById('eventNote');
+    var regFee = eventCheckin(ev) ? eventCheckin(ev).fee : 0;
+    if (ev && eventCheckin(ev) && me && checkinsReady && !CHECKINS[me.key] && ev.status === 'open' && !eventExpired(ev) &&
+        (!eventNotStarted(ev) || eventEarlyPlayer(ev, me.key))) {
+      note.hidden = false;
+      note.innerHTML = '<b>Check in at the registration table</b>' + esc('Pay the' + (regFee ? ' $' + regFee : '') + ' entry at the table and we\u2019ll add ' +
+        me.name + ' to the tournament. Then you can enter scores here. Not ' + me.name + '? Tap \u201cNot you?\u201d above.');
+      return;
+    }
     if (ev && eventTakingScores(ev) && ev.note) {
       note.hidden = false;
       note.innerHTML = '<b>' + esc(ev.closesAt ? 'Open until ' + fmtClosesAt(ev) : 'Now open') + '</b>' + esc(ev.note);
@@ -2087,6 +2175,17 @@
     // Keep the address bar pointing at this event, so a shared link opens it.
     var url = new URL(location.href);
     if (url.searchParams.get('e') !== ev.id || url.searchParams.has('home')) { url.searchParams.delete('home'); url.searchParams.set('e', ev.id); history.replaceState(null, '', url); }
+    if (changed) {
+      if (checkinUnsub) { checkinUnsub(); checkinUnsub = null; }
+      CHECKINS = {}; checkinsReady = false; regChosen = null;
+      if (eventCheckin(ev)) checkinUnsub = db.collection('checkins').where('eventId', '==', ev.id).onSnapshot(function(snap){
+        CHECKINS = {};
+        snap.docs.forEach(function(d){ var c = d.data(); if (!c.void && c.key) CHECKINS[c.key] = c; });
+        checkinsReady = true;
+        if (regChosen && !CHECKINS[regChosen]) regChosen = null;
+        showMe(); renderScoreTab();
+      }, function(){});
+    }
     useCourse(ev.course, ev.removedHoles || [], ev.closedHoles || []);
     MAX_MULLIGANS = eventMulligans(ev);
     var ci = courseInfo(ev.course);

@@ -130,6 +130,22 @@
       <div class="dim small" id="eventLink" style="margin-top:6px;"></div>
       <div class="status" id="status"></div>
     </div>
+    <div class="card" id="regCard" hidden>
+      <div class="row"><h2 style="flex:1;">Registration table</h2><span class="dim small" id="regCount"></span></div>
+      <div class="dim small" style="margin-top:4px;">Take the entry fee, then type their name and IFPA #. They open playpingolf.com, tap their name and make a 4-digit PIN (returning players use the PIN they have). Only players checked in here can enter scores.</div>
+      <label class="fl" for="regName" style="margin-top:12px;">Name</label>
+      <input type="text" id="regName" placeholder="First and last name" autocomplete="off" maxlength="40">
+      <div id="regMatch" class="small" style="margin-top:6px;"></div>
+      <div class="row" style="margin-top:10px;align-items:flex-end;">
+        <div style="flex:1;"><label class="fl" for="regIfpa">IFPA # (optional)</label>
+        <input type="text" id="regIfpa" inputmode="numeric" pattern="[0-9]*" maxlength="7" placeholder="e.g. 12345" autocomplete="off"></div>
+        <label class="small" style="display:flex;gap:6px;align-items:center;padding-bottom:12px;white-space:nowrap;"><input type="checkbox" id="regPaid" checked style="width:20px;height:20px;"> <span id="regPaidLabel">Paid</span></label>
+      </div>
+      <button class="btn primary" id="regAdd" style="margin-top:10px;width:100%;">Check in</button>
+      <div class="status" id="regStatus"></div>
+      <div id="regTable" style="margin-top:6px;"></div>
+      <button class="btn sm" id="regCopy" style="margin-top:10px;">Copy list (name, IFPA, paid)</button>
+    </div>
     <div class="card" id="holesCard">
       <div class="row">
         <div style="flex:1;"><b>Machine down? Close the hole</b><div class="dim small"><b>Close temporarily</b> = machine down for now: nobody can enter a score there, par stays the same, and scores already in still count. Tap <b>Reopen</b> when it works. <b>Close permanently</b> = it won't come back: the hole is dropped for everyone, its scores stop counting, and par drops by 3. Closed permanently by mistake? Tap <b>Undo permanent close</b>; every score comes back.</div></div>
@@ -302,7 +318,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
-<script src="course.js?v=2026-12-11a"></script>
+<script src="course.js?v=2026-12-11b"></script>
 <script src="objectives.js?v=2026-11-26i"></script>
 <script>
 (function(){
@@ -320,6 +336,8 @@
   var EVENTS = [];              // events/{id}, newest first
   var attempts = [];            // all docs in the selected event, including voided
   var unsub = null;
+  // Registration table (Dec 12 only, EVENT_CHECKIN in course.js): checkins/{eventId}__{playerKey}.
+  var regList = [], regUnsub = null, regKey = null;
   var openPlayers = {};
   var sheet = null;             // what the edit sheet is doing
   var registered = {};          // players/{key} -> name (who has signed up)
@@ -457,6 +475,12 @@
       return '<option value="' + esc(e.id) + '">to ' + esc(eventTitle(e)) + '</option>';
     }).join('');
     if (same) { render(); return; }
+    if (regUnsub) { regUnsub(); regUnsub = null; }
+    regList = []; regKey = null;
+    if (eventCheckin(ev)) regUnsub = db.collection('checkins').where('eventId', '==', ev.id).onSnapshot(function(snap){
+      regList = snap.docs.map(function(d){ return d.data(); });
+      renderReg();
+    }, function(err){ setStatus('Check-in list: ' + err.message, 'err'); });
     if (unsub) unsub();
     unsub = db.collection('attempts').where('eventId', '==', ev.id).onSnapshot(function(snap){
       attempts = snap.docs.map(function(d){ var a = d.data(); a.id = d.id; return a; });
@@ -656,9 +680,102 @@
   function holeInfo(n){ return eventHoles().find(function(h){ return h.n === n; }) || {n:n, name:'Hole ' + n}; }
 
   // ---------- Board ----------
+  // ---------- Registration table ----------
+  function regActive(){ return regList.filter(function(c){ return !c.void; }); }
+  function renderReg(){
+    var ev = currentEvent, cfg = eventCheckin(ev);
+    $('regCard').hidden = !cfg;
+    if (!cfg) return;
+    $('regPaidLabel').textContent = 'Paid $' + cfg.fee;
+    var act = regActive().sort(function(a, b){ return (b.at || 0) - (a.at || 0); });
+    var paid = act.reduce(function(t, c){ return t + (c.paid || 0); }, 0);
+    $('regCount').textContent = act.length + ' checked in \u00b7 $' + paid + ' collected';
+    var thru = {};
+    attempts.forEach(function(a){ if (!a.void && !a.mulligan) thru[a.playerKey] = (thru[a.playerKey] || 0) + 1; });
+    var removed = regList.filter(function(c){ return c.void; });
+    $('regTable').innerHTML = (act.length ? act.map(function(c){
+      var st = thru[c.key] ? 'playing: ' + thru[c.key] + ' holes' : registered[c.key] ? 'has a PIN' : 'needs to make a PIN';
+      return '<div class="bm-row"><label><span><b>' + esc(c.name) + '</b> <span class="dim">' + (c.ifpa ? 'IFPA ' + esc(c.ifpa) : 'no IFPA') +
+        ' \u00b7 ' + (c.paid ? '$' + esc(c.paid) : 'NOT PAID') + ' \u00b7 ' + esc(st) + '</span></span></label>' +
+        '<button class="btn sm danger" data-regvoid="' + esc(c.key) + '">Remove</button></div>';
+    }).join('') : '<div class="dim small">No one checked in yet.</div>') +
+      (removed.length ? '<div class="dim small" style="margin-top:8px;">Removed: ' + removed.map(function(c){
+        return esc(c.name) + ' <button class="btn sm" data-regback="' + esc(c.key) + '">Restore</button>'; }).join(' ') + '</div>' : '');
+    renderRegMatch();
+  }
+  // Returning players: pick their existing name so their PIN and history carry over.
+  function renderRegMatch(){
+    var q = $('regName').value.trim().replace(/\s+/g, ' ').toLowerCase();
+    if (regKey) { $('regMatch').innerHTML = 'Returning player <b>' + esc(registered[regKey] || regKey) + '</b> (uses their PIN). <button class="btn sm" id="regUnpick">Not them</button>'; return; }
+    if (q.length < 2) { $('regMatch').innerHTML = ''; return; }
+    var words = q.split(' ');
+    var hits = Object.keys(registered).filter(function(k){
+      var n = String(registered[k]).toLowerCase();
+      return words.every(function(w){ return n.indexOf(w) !== -1 || k.indexOf(w) !== -1; });
+    }).slice(0, 6);
+    $('regMatch').innerHTML = hits.length ? '<span class="dim">Played before? Tap them:</span> ' + hits.map(function(k){
+      return '<button class="btn sm" data-regpick="' + esc(k) + '">' + esc(registered[k]) + '</button>'; }).join(' ')
+      : '<span class="dim">New player.</span>';
+  }
+  $('regName').addEventListener('input', function(){ regKey = null; renderRegMatch(); });
+  $('regMatch').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'regUnpick') { regKey = null; renderRegMatch(); return; }
+    if (b.dataset.regpick) { regKey = b.dataset.regpick; $('regName').value = registered[regKey] || regKey; renderRegMatch(); $('regIfpa').focus(); }
+  });
+  function regWrite(c, msg){
+    return adminBatch(function(batch, stamp){
+      var d = Object.assign({}, c, {unlockId: stamp.unlockId});
+      batch.set(db.collection('checkins').doc(checkinId(d.eventId, d.key)), d);
+    }).then(function(){ $('regStatus').className = 'status ok'; $('regStatus').textContent = msg; },
+            function(err){ $('regStatus').className = 'status err'; $('regStatus').textContent = 'Not saved: ' + (/permission/i.test(err.message) ? 'the PIN was rejected or the entry is invalid.' : err.message); });
+  }
+  $('regAdd').addEventListener('click', function(){
+    var ev = currentEvent, cfg = eventCheckin(ev);
+    if (!cfg) return;
+    var name = $('regName').value.trim().replace(/\s+/g, ' ').slice(0, 40);
+    var ifpaRaw = $('regIfpa').value.replace(/\D/g, ''), ifpa = ifpaRaw ? parseInt(ifpaRaw, 10) : 0;
+    $('regStatus').className = 'status err';
+    if (!name) { $('regStatus').textContent = 'Type their name.'; return; }
+    if (/[\/]/.test(name)) { $('regStatus').textContent = 'Names can\u2019t have a slash.'; return; }
+    if (ifpaRaw && !(ifpa > 0 && ifpa < 10000000)) { $('regStatus').textContent = 'IFPA # is just digits.'; return; }
+    // A new name becomes a new player key (lowercase name). A name that is already a player (typed exactly) is that player.
+    var key = regKey || playerKey(name);
+    if (!regKey && !registered[key]) {
+      var same = Object.keys(registered).find(function(k){ return String(registered[k]).toLowerCase() === key; });
+      if (same) key = same;
+    }
+    var shown = registered[key] || name;
+    var dup = regActive().find(function(c){ return c.key === key; });
+    if (dup) { $('regStatus').textContent = shown + ' is already checked in.'; return; }
+    var c = {eventId: ev.id, key: key, name: shown, paid: $('regPaid').checked ? cfg.fee : 0, void: false, at: Date.now()};
+    if (ifpa) c.ifpa = ifpa;
+    var btn = this; btn.disabled = true;
+    regWrite(c, shown + ' is checked in. They tap their name on playpingolf.com and ' + (registered[key] ? 'enter their PIN.' : 'make up a PIN.')).then(function(){
+      btn.disabled = false;
+      if ($('regStatus').className.indexOf('ok') !== -1) { $('regName').value = ''; $('regIfpa').value = ''; $('regPaid').checked = true; regKey = null; renderRegMatch(); $('regName').focus(); }
+    });
+  });
+  $('regTable').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    var k = b.dataset.regvoid || b.dataset.regback; if (!k) return;
+    var c = regList.find(function(x){ return x.key === k; }); if (!c) return;
+    if (b.dataset.regvoid && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again to remove'; return; }
+    var d = Object.assign({}, c, {void: !!b.dataset.regvoid}); delete d.unlockId;
+    regWrite(d, c.name + (d.void ? ' removed from the tournament (their scores stay; they can\u2019t add more).' : ' is back in.'));
+  });
+  $('regCopy').addEventListener('click', function(){
+    var rows = regActive().sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); })
+      .map(function(c){ return [c.name, c.ifpa || '', c.paid || 0].join('\t'); });
+    var txt = ['Name\tIFPA\tPaid'].concat(rows).join('\n');
+    var done = function(){ $('regStatus').className = 'status ok'; $('regStatus').textContent = 'Copied ' + rows.length + ' players. Paste into a spreadsheet.'; };
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, function(){ $('regStatus').textContent = 'Could not copy.'; }); 
+  });
+
   function render(){
     if (!currentEvent) return;
     renderHoles();
+    renderReg();
     $('moveCard').hidden = !!LOC || !attempts.length || !$('moveTo').options.length;
     var byPlayer = {}, hasScores = {};
     // Multi-card events (Practice Open): each card is its own row, "Name · Card N".
