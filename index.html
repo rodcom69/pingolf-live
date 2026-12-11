@@ -530,6 +530,10 @@
             <input type="text" id="regSearch" placeholder="Start typing your name" autocomplete="off" maxlength="40">
             <div class="forgot-list reg-list" id="regList"></div>
           </div>
+          <div id="rosterPick" hidden>
+            <label class="field-label">Tap your name</label>
+            <div class="forgot-list reg-list" id="rosterList"></div>
+          </div>
           <label class="field-label" for="nameInput" id="nameLabel">Your name</label>
           <input type="text" id="nameInput" placeholder="First and last name" autocomplete="off" maxlength="40">
           <label class="field-label" for="codeInput" style="margin-top:10px;">4-digit PIN</label>
@@ -783,7 +787,29 @@
     showEventInfo();
   }
   // Registration table sign-in: the checked-in names replace the free-typed name box.
+  // No-PIN party events (Finance): the organizer's guest list (checkins docs) as tap-your-name buttons.
+  // Tapping signs straight in, no PIN. Anyone not on the list types first name + last initial below.
+  function renderRosterPick(){
+    var list = Object.keys(CHECKINS).map(function(k){ return CHECKINS[k]; })
+      .sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); });
+    var on = eventNoPin(CURRENT_EVENT) && !me && list.length > 0;
+    document.getElementById('rosterPick').hidden = !on;
+    if (eventNoPin(CURRENT_EVENT)) document.getElementById('nameLabel').textContent = on ? 'Not on the list? First name + last initial' : 'First name + last initial';
+    if (!on) return;
+    document.getElementById('rosterList').innerHTML = list.map(function(c){
+      return '<button type="button" data-key="' + esc(c.key) + '">' + esc(c.name) + '</button>';
+    }).join('');
+  }
+  document.getElementById('rosterList').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-key]'); if (!b) return;
+    var c = CHECKINS[b.dataset.key]; if (!c || !eventNoPin(CURRENT_EVENT)) return;
+    me = null;
+    signedIn(c.key, c.name, '', '', false, null);
+    me.nopin = CURRENT_EVENT_ID;
+    try { localStorage.setItem(meStoreKey(), JSON.stringify(me)); } catch(e){}
+  });
   function renderRegPick(){
+    renderRosterPick();
     var on = !!eventCheckin(CURRENT_EVENT) && !me;
     document.getElementById('regPick').hidden = !on;
     document.getElementById('nameLabel').hidden = on;
@@ -1710,7 +1736,7 @@
   // Registration-table events: players checked in at the table show on the boards right away, below everyone
   // who has started, even before they make a PIN or enter a hole (Rodney 2026-12-11).
   function waitingCheckins(players, hidden){
-    if (!eventCheckin(CURRENT_EVENT)) return [];
+    if (!eventCheckin(CURRENT_EVENT) && !eventNoPin(CURRENT_EVENT)) return [];
     hidden = hidden || (CURRENT_EVENT && CURRENT_EVENT.hiddenPlayers) || [];
     var have = {};
     players.forEach(function(p){ have[p.key] = true; });
@@ -2279,7 +2305,7 @@
     if (changed) {
       if (checkinUnsub) { checkinUnsub(); checkinUnsub = null; }
       CHECKINS = {}; checkinsReady = false; regChosen = null;
-      if (eventCheckin(ev)) checkinUnsub = db.collection('checkins').where('eventId', '==', ev.id).onSnapshot(function(snap){
+      if (eventCheckin(ev) || eventNoPin(ev)) checkinUnsub = db.collection('checkins').where('eventId', '==', ev.id).onSnapshot(function(snap){
         CHECKINS = {};
         snap.docs.forEach(function(d){ var c = d.data(); if (!c.void && c.key) CHECKINS[c.key] = c; });
         checkinsReady = true;
