@@ -915,10 +915,13 @@
       lbl.textContent = 'First name + last initial';
       nameInput.placeholder = 'e.g. Pat S.';
       nameInput.maxLength = 30;
+      if (!me) nameInput.value = '';
+      signInNote('Just your first name and last initial. No PIN needed.');
     } else if (!eventCheckin(CURRENT_EVENT)) {
       lbl.textContent = 'Your name';
       nameInput.placeholder = 'First and last name';
       nameInput.maxLength = 40;
+      if (document.getElementById('signInNote').textContent.indexOf('No PIN') >= 0) signInNote('New here? Type your name and pick any 4 digits as your PIN.');
     }
   }
 
@@ -2134,7 +2137,8 @@
   }
   // A course is in everyone's dropdown if its event is a real one, or its course says listed (PinCrossing).
   // Other test events (home courses like Basement) are link-only, but show in the dropdown on phones that have opened one.
-  function eventListed(e){ return !e.test || !!courseInfo(e.course).listed; }
+  // No-PIN party events (Finance) are always link-only, even if the Test box is off.
+  function eventListed(e){ return !eventNoPin(e) && (!e.test || !!courseInfo(e.course).listed); }
   function isHomeEvent(e){ return !!e && courseInfo(e.course).group === 'home'; }
   // Opening a home course unlocks the Home courses section, except Demo (playpingolf.com/demo is shown to
   // strangers, so it stays demo-only; phones that already have Home courses still see Demo there).
@@ -2163,7 +2167,7 @@
     // A course picked today always wins. Otherwise an open real event dated today (the Dec 12
     // tournament) beats an older pick, so Practice Open / PinCrossing phones land on the tournament.
     if (se && pickedToday) return se.id;
-    var today = EVENTS.find(function(e){ return eventTakingScores(e) && !e.test && e.date === localToday(); });
+    var today = EVENTS.find(function(e){ return eventTakingScores(e) && !e.test && !eventNoPin(e) && e.date === localToday(); });
     if (today) return today.id;
     return se ? se.id : null;
   }
