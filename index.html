@@ -2185,8 +2185,7 @@
   function wantedEventId(){
     if (linkedEventId) return linkedEventId;
     // While the Dec 12 tournament is taking scores, playpingolf.com goes straight there (one place to go).
-    // Rodney 2026-12-12: from the morning of the tournament (set to Open, not past closesAt), even before noon.
-    var regEv = EVENTS.find(function(e){ return eventCheckin(e) && e.status === 'open' && !eventExpired(e); });
+    var regEv = EVENTS.find(function(e){ return eventCheckin(e) && eventTakingScores(e); });
     if (regEv) return regEv.id;
     if (homeLink) {
       // The last home course this phone used, else the first open one (Rodney C.).
@@ -2298,9 +2297,7 @@
     CURRENT_EVENT_LABEL = eventTitle(ev);
     RANK_FINISHED_FIRST = eventRanksFinishedFirst(ev);
     MULTI_CARD = !!ev.multiCard;
-    // While the tournament is Open, no course dropdown on any page (Rodney 2026-12-12).
-    var tourney = EVENTS.some(function(e){ return eventCheckin(e) && e.status === 'open' && !eventExpired(e); });
-    document.body.classList.toggle('one-spot', !!eventCheckin(ev) || eventNoPin(ev) || tourney);
+    document.body.classList.toggle('one-spot', !!eventCheckin(ev) || eventNoPin(ev));
     if (changed) { loadMeFor(ev); applyNoPinUI(); }
     // simple courses (Finance Holiday Party): sign-up is name + PIN only, no email/IFPA fields.
     document.body.classList.toggle('simple-course', !!courseInfo(eventCourse(ev)).simple);
@@ -2396,7 +2393,10 @@
     EVENTS = sortEvents(snap.docs.map(function(d){ var e = d.data(); e.id = d.id; e.course = eventCourse(e); return e; }));
     var want = CURRENT_EVENT ? CURRENT_EVENT.id : wantedEventId();
     var ev = EVENTS.find(function(e){ return e.id === want; }) ||
-             EVENTS.find(function(e){ return eventTakingScores(e) && !e.test; }) ||
+             // Plain playpingolf.com with nothing remembered: a public course with the course switcher
+             // (never a link-only no-PIN party like Finance; Rodney 2026-12-12).
+             EVENTS.find(function(e){ return eventTakingScores(e) && !eventNoPin(e) && eventListed(e); }) ||
+             EVENTS.find(function(e){ return eventTakingScores(e) && !e.test && !eventNoPin(e); }) ||
              EVENTS.find(function(e){ return e.status === 'upcoming' && !e.test; }) ||
              EVENTS.find(function(e){ return !e.test; }) || EVENTS[0];
     if (!ev) {
