@@ -12,8 +12,14 @@
   li{display:flex;gap:30px;align-items:flex-start;font-size:52px;font-weight:800;line-height:1.12}
   li b{flex:none;width:80px;height:80px;border-radius:50%;background:var(--green);color:#0d1a10;display:flex;align-items:center;justify-content:center;font-size:46px}
   li small{display:block;font-size:34px;font-weight:500;color:var(--dim);margin-top:8px}
+  .qrc{position:absolute;top:44px;right:90px;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .qrc div{width:200px;height:200px;background:#fff;border-radius:14px;padding:12px}
+  .qrc svg{width:100%;height:100%;display:block}
+  .qrc span{font-family:Teko,sans-serif;font-weight:700;font-size:30px;color:var(--gold);letter-spacing:.04em;line-height:1}
+  .tv{position:relative}
 </style></head>
 <body><div class="tv">
+  <div class="qrc"><div id="qr"></div><span>SCAN TO PLAY · playpingolf.com/dec12</span></div>
   <div class="brand">X-GOLF PINGOLF · SAT DEC 12</div>
   <h1>Tournament rules</h1>
   <ol>
@@ -22,4 +28,6 @@
     <li><b>3</b><div>Extra balls OFF on modern games<small>Play them on the older games</small></div></li>
     <li><b>4</b><div>Finals: top half of the field<small>Spots in multiples of 4 · groups of 4, PAPA style · 3-game banks</small></div></li>
   </ol>
-</div></body></html>
+</div><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>var q = qrcode(0, 'M'); q.addData('https://playpingolf.com/dec12'); q.make(); document.getElementById('qr').innerHTML = q.createSvgTag({cellSize: 8, margin: 0, scalable: true});</script>
+</body></html>

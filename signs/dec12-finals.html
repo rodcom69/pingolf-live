@@ -17,8 +17,14 @@
   .m{display:flex;align-items:center;gap:22px;background:#1c1a10;border:2px solid var(--line);border-radius:18px;padding:12px;overflow:hidden}
   .m img{height:150px;width:200px;object-fit:cover;border-radius:10px;flex:none}
   .m span{font-size:40px;font-weight:800;line-height:1.08}
+  .qrc{position:absolute;top:36px;right:90px;display:flex;flex-direction:row-reverse;align-items:center;gap:18px}
+  .qrc div{width:160px;height:160px;background:#fff;border-radius:14px;padding:12px}
+  .qrc svg{width:100%;height:100%;display:block}
+  .qrc span{text-align:right;font-family:Teko,sans-serif;font-weight:700;font-size:40px;color:var(--gold);letter-spacing:.04em;line-height:1}
+  .tv{position:relative}
 </style></head>
 <body><div class="tv">
+  <div class="qrc"><div id="qr"></div><span>SCAN TO PLAY<br>playpingolf.com/dec12</span></div>
   <div class="top"><div class="brand">X-GOLF PINGOLF · SAT DEC 12</div></div>
   <h1>Finals banks</h1>
   <div class="grid" id="g"></div>
@@ -38,4 +44,6 @@
   });
   document.getElementById('g').innerHTML = h;
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>var q = qrcode(0, 'M'); q.addData('https://playpingolf.com/dec12'); q.make(); document.getElementById('qr').innerHTML = q.createSvgTag({cellSize: 8, margin: 0, scalable: true});</script>
 </body></html>

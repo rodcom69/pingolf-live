@@ -25,6 +25,9 @@
   .pay b{display:block;font-family:Teko,Impact,sans-serif;font-size:11vh;line-height:.95;margin-top:.6vh;}
   .foot{margin-top:5vh;font-size:3vh;font-weight:700;}
   .foot em{font-style:normal;color:var(--green);}
+  .qrc{position:fixed;top:3vh;right:2.5vw;display:flex;flex-direction:column;align-items:center;gap:.8vh}
+  .qrc img{width:17vh;height:17vh;background:#fff;border-radius:1.2vh;padding:1vh;image-rendering:pixelated}
+  .qrc span{font-family:Teko,Impact,sans-serif;font-weight:700;font-size:2.6vh;color:var(--gold);letter-spacing:.04em;line-height:1}
   .bar{position:fixed;left:0;right:0;bottom:0;height:1.2vh;background:var(--gold);}
 </style></head>
 <body>
@@ -36,7 +39,10 @@
   <div class="pays" id="pays"></div>
   <div class="foot">$5 entry &middot; check in at the registration table &middot; <em>playpingolf.com/dec12</em></div>
 </div>
+<div class="qrc" aria-hidden="true"><img id="qrImg" alt=""><span>SCAN TO PLAY</span></div>
 <div class="bar"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>try { var q = qrcode(0, 'M'); q.addData('https://playpingolf.com/dec12'); q.make(); document.getElementById('qrImg').src = q.createDataURL(8, 0); } catch(e){}</script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
 <script src="/course.js?v=2026-12-11e"></script>
