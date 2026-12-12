@@ -196,7 +196,7 @@
     }
     // Rodney 2026-12-12: before the final bank is picked, show the banks still available (not Round 1's) so the top seed can choose.
     if (r === 1 && !hasBank(1)) {
-      h += '<div class="order"><div style="color:var(--gold);font-size:clamp(14px,2.1vh,26px)">Banks to pick from (top seed chooses):</div>' +
+      h += '<div class="order"><div style="color:var(--gold);font-size:clamp(14px,2.1vh,26px)">' + (S.seeds[0] ? esc(short(S.seeds[0])) + ' picks the bank' : 'Top seed picks the bank') + (hasBank(0) ? ' · Bank ' + (S.banks[0] + 1) + ' was used in Round 1, so it can’t be picked' : '') + ':</div>' +
         BANKS.map(function(bk, i){ return S.banks[0] === i ? '' : '<div>Bank ' + (i + 1) + ': <b>' + bk.map(esc).join(' · ') + '</b></div>'; }).join('') + '</div>';
     }
     if (tie) h += '<div class="note">Tie: ' + tie.map(short).map(esc).join(' vs ') + ' → one game of Ali</div>';
