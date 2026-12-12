@@ -2202,7 +2202,7 @@
       se = EVENTS.find(function(e){ return e.id === saved; });
       pickedToday = localStorage.getItem('pingolf_event_day') === localToday();
     } catch(e){}
-    if (se && !eventTakingScores(se)) se = null;
+    if (se && (!eventTakingScores(se) || eventNoPin(se))) se = null;
     // A course picked today always wins. Otherwise an open real event dated today (the Dec 12
     // tournament) beats an older pick, so Practice Open / PinCrossing phones land on the tournament.
     if (se && pickedToday) return se.id;
@@ -2219,7 +2219,7 @@
     var isHome = isHomeEvent;
     var homePhone = false; try { homePhone = localStorage.getItem('pingolf_home') === '1'; } catch(e){}
     homePhone = homePhone || EVENTS.some(function(e){ return unlocksHome(e) && mine.indexOf(e.id) >= 0; });
-    return EVENTS.filter(function(e){ return (eventTakingScores(e) && (eventListed(e) || mine.indexOf(e.id) >= 0 || (homePhone && isHome(e)))) || (CURRENT_EVENT && e.id === CURRENT_EVENT.id); });
+    return EVENTS.filter(function(e){ return (eventTakingScores(e) && !eventNoPin(e) && (eventListed(e) || mine.indexOf(e.id) >= 0 || (homePhone && isHome(e)))) || (CURRENT_EVENT && e.id === CURRENT_EVENT.id); });
   }
   function renderEventPicker(){
     var sel = document.getElementById('eventSelect');
@@ -2309,8 +2309,10 @@
     clearTimeout(window.openTimer);
     var until = EVENT_OPENS_AT[ev.id] ? EVENT_OPENS_AT[ev.id] - Date.now() : 0;
     if (until > 0 && until < 2147483647) window.openTimer = setTimeout(function(){ showEventInfo(); renderAll(); }, until + 1000);
-    if (remember) { try { localStorage.setItem('pingolf_event', ev.id); localStorage.setItem('pingolf_event_day', localToday()); } catch(e){} }
-    if (ev.test && !eventListed(ev)) addMyEvent(ev.id);
+    // No-PIN parties (Finance) are one-time links (Rodney 2026-12-12): opening /finance never becomes this
+    // phone's course and never adds it to the switcher, so it doesn't mix with the regular courses.
+    if (remember && !eventNoPin(ev)) { try { localStorage.setItem('pingolf_event', ev.id); localStorage.setItem('pingolf_event_day', localToday()); } catch(e){} }
+    if (ev.test && !eventListed(ev) && !eventNoPin(ev)) addMyEvent(ev.id);
     if (unlocksHome(ev)) { try { localStorage.setItem('pingolf_home', '1'); localStorage.setItem('pingolf_home_event', ev.id); } catch(e){} }
     // Keep the address bar pointing at this event, so a shared link opens it.
     var url = new URL(location.href);
