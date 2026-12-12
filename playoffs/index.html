@@ -46,6 +46,10 @@
   .fin li b{flex:none;width:2em;height:2em;border-radius:50%;background:#2a2716;color:var(--dim);display:flex;align-items:center;justify-content:center;font-size:.8em}
   .fin li.w b{background:var(--gold);color:#1a1405}
   .fin li span.tbd{color:#6f6650;font-weight:600}
+  .prizes{display:grid;grid-template-columns:1fr 1fr;gap:1vh .8vw;margin-top:1.2vh}
+  .prizes div{background:#2a2614;border:2px solid var(--line);border-radius:12px;padding:.8vh .6vw;text-align:center}
+  .prizes span{display:block;font-size:clamp(12px,1.7vh,20px);color:var(--dim);font-weight:700}
+  .prizes b{font-family:Teko,Impact,sans-serif;font-size:clamp(26px,5vh,60px);line-height:1;color:var(--gold)}
   .seedlist{margin-top:1.6vh;border-top:2px solid var(--line);padding-top:1.2vh}
   .seedlist div{font-size:clamp(13px,1.9vh,23px);font-weight:600;color:var(--dim);margin:.3vh 0}
   .seedlist div b{color:var(--ink)}
@@ -208,7 +212,12 @@
       '<div class="qrc"><div class="pts">Each game: 1st 4 pts · 2nd 2 · 3rd 1 · 4th 0<br>Tie for a spot: one game of Ali</div><img id="qrImg" alt=""></div></div>';
     h += '<div class="grid">' + roundCard(0) + roundCard(1);
     // Rodney 2026-12-12: no winners/final standings on the TV, just the seeds.
-    h += '<div class="card fin"><h2>Seeds</h2><div class="sub">Top 2 have a bye</div>';
+    // Rodney 2026-12-12: prize money on this screen. Same math as pot/ (paid minus $1 IFPA per player, 50/25/15/10, leftovers to 1st).
+    var pot = Math.max(0, PAY.paid - PAY.n), pays = [50, 25, 15, 10].map(function(p){ return Math.floor(pot * p / 100); });
+    pays[0] += pot - pays.reduce(function(a, b){ return a + b; }, 0);
+    h += '<div class="card fin"><h2>Prize money · $' + pot + '</h2><div class="prizes">' +
+      pays.map(function(v, i){ return '<div><span>' + ['1st', '2nd', '3rd', '4th'][i] + '</span><b>$' + v + '</b></div>'; }).join('') + '</div>';
+    h += '<h2 style="margin-top:2.4vh">Seeds</h2><div class="sub">Top 2 have a bye</div>';
     h += '<div class="seedlist">' + S.seeds.map(function(k, i){ return '<div>Seed ' + (i + 1) + ': <b>' + (k ? esc(nm(k)) : '–') + '</b>' + (i < 2 ? ' (bye)' : '') + '</div>'; }).join('') + '</div></div>';
     h += '</div>';
     document.getElementById('view').innerHTML = h;
@@ -295,12 +304,13 @@
     renderAll(); save();
   });
 
+  var PAY = {paid: 0, n: 0};
   function renderAll(){ renderView(); if (EDIT) renderEditor(); }
   if (EDIT) { document.getElementById('editor').hidden = false; try { pin = sessionStorage.getItem('pingolf_playoff_pin'); } catch(e){} }
   else document.body.classList.add('tv');
   db.collection('checkins').where('eventId', '==', EVENT_ID).onSnapshot(function(snap){
-    names = {};
-    snap.docs.forEach(function(d){ var c = d.data(); if (!c.void && c.key) names[c.key] = c.name || c.key; });
+    names = {}; PAY = {paid: 0, n: 0};
+    snap.docs.forEach(function(d){ var c = d.data(); if (!c.void && c.key) { names[c.key] = c.name || c.key; PAY.paid += Number(c.paid) || 0; PAY.n++; } });
     renderAll();
   });
   var first = true;
