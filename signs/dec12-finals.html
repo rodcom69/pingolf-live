@@ -1,0 +1,41 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Pingolf Dec 12 Finals</title>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@600;700&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#12110a;--ink:#f2eddd;--dim:#b8ab86;--gold:#e0ac3f;--green:#3fae6f;--line:#2c291c;}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;}
+  .tv{width:1920px;height:1080px;padding:48px 90px 40px;border-bottom:18px solid var(--gold);display:flex;flex-direction:column}
+  .top{display:flex;align-items:baseline;justify-content:space-between}
+  .brand{font-family:Teko,sans-serif;font-weight:700;font-size:54px;color:var(--gold);letter-spacing:.02em;line-height:1}
+  h1{font-family:Teko,sans-serif;font-weight:700;font-size:120px;line-height:.85;margin:4px 0 22px}
+  .grid{flex:1;display:grid;grid-template-columns:150px repeat(3,1fr);grid-template-rows:56px repeat(4,1fr);gap:14px 26px}
+  .hd{font-family:Teko,sans-serif;font-weight:700;font-size:52px;color:var(--gold);text-align:center;letter-spacing:.04em;line-height:56px;text-transform:uppercase}
+  .hd.bank{text-align:left}
+  .bk{display:flex;align-items:center;gap:14px;font-family:Teko,sans-serif;font-weight:700;font-size:40px;color:var(--dim);text-transform:uppercase;border-top:2px solid var(--line)}
+  .bk b{width:76px;height:76px;border-radius:50%;background:var(--green);color:#0d1a10;display:flex;align-items:center;justify-content:center;font-family:Inter;font-size:44px;font-weight:800}
+  .m{display:flex;align-items:center;gap:22px;background:#1c1a10;border:2px solid var(--line);border-radius:18px;padding:12px;overflow:hidden}
+  .m img{height:150px;width:200px;object-fit:cover;border-radius:10px;flex:none}
+  .m span{font-size:40px;font-weight:800;line-height:1.08}
+</style></head>
+<body><div class="tv">
+  <div class="top"><div class="brand">X-GOLF PINGOLF · SAT DEC 12</div></div>
+  <h1>Finals banks</h1>
+  <div class="grid" id="g"></div>
+</div>
+<script>
+  var eras = ['Classic','Mid','Modern'];
+  var banks = [
+    [['Seawitch','seawitch'],['NBA Fastbreak','nba-fast-break'],['Walking Dead','walking-dead']],
+    [['Mustang','mustang-em'],['Wheel of Fortune','wheel-of-fortune'],['Uncanny X\u2011Men','uncanny-x-men']],
+    [['Joker Poker','joker-poker'],['Beatles','beatles'],['Dune','dune']],
+    [['Cyclopes','cyclopes'],['Ali','ali'],['Metallica Remastered','metallica']]
+  ];
+  var h = '<div class="hd bank">Bank</div>' + eras.map(function(e){ return '<div class="hd">' + e + '</div>'; }).join('');
+  banks.forEach(function(row, i){
+    h += '<div class="bk"><b>' + (i + 1) + '</b></div>';
+    row.forEach(function(m){ h += '<div class="m"><img src="../img/' + m[1] + '.jpg" alt=""><span>' + m[0] + '</span></div>'; });
+  });
+  document.getElementById('g').innerHTML = h;
+</script>
+</body></html>
