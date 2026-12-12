@@ -632,6 +632,18 @@
   </section>
 
   <section class="panel" id="panel-rules">
+    <!-- Dec 12 tournament rules (Rodney 2026-12-12), shown only on that event. Same text as signs/dec12-rules.html. -->
+    <div class="note" id="tourneyRules" hidden style="margin:0 0 12px;font-size:14px;line-height:1.5;">
+      <b>Tournament rules</b>
+      <ol style="margin:6px 0 0;padding-left:20px;">
+        <li><b>No practice once we start at noon.</b> No games until your card is done; then play, but be mindful of others still finishing.</li>
+        <li><b>Game goes down? It&rsquo;s removed.</b> If a machine breaks before every player has played it, that hole comes out for everyone.</li>
+        <li><b>Play officially ends at 3 PM.</b> Here before 1 PM and playing at a good pace? We&rsquo;ll let you finish your card.</li>
+        <li><b>Extra balls OFF on modern games.</b> Play them on the older games.</li>
+        <li><b>Playoffs: top half of the field.</b> Spots in increments of 2 (with 6 there&rsquo;s a bye); groups of 4, PAPA style, 3-game banks picked by the players; 1st 4 pts, 2nd 2, 3rd 1, 4th 0.</li>
+        <li><b>Ties for 1st, 2nd, 3rd or 6th: one game of Ali.</b></li>
+      </ol>
+    </div>
     <div class="note" id="rulesNoteFull" style="margin-top:0;font-size:13.5px;line-height:1.5;"></div>
     <p style="margin:12px 0 0;"><a class="print-link" href="scoring.html">Printable scoring chart &rarr;</a></p>
     <div class="obj-list" id="objList"></div>
@@ -2110,6 +2122,7 @@
   }).join('');
   document.getElementById('rulesNoteShort').textContent = rulesText(HOLES);
   document.getElementById('rulesNoteFull').textContent = rulesText(HOLES);
+  document.getElementById('tourneyRules').hidden = !(CURRENT_EVENT && CURRENT_EVENT.id === 'xgolf-2026-12-12');
   }
   renderObjectives();
 
