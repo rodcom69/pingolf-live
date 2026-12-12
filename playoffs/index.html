@@ -174,7 +174,8 @@
     var sub = r === 0 ? 'Seeds 3–6 · top 2 advance' : 'Seeds 1–2 + Round 1 winners';
     var h = '<div class="card"><h2>' + title + ' · ' + (hasBank(r) ? 'Bank ' + (S.banks[r] + 1) : 'Bank: players’ pick') + '</h2><div class="sub">' + sub + '</div>';
     h += '<table><tr><th class="name">Player</th>' + bank.map(function(m, i){ return '<th>G' + (i + 1) + (m ? '<br>' + esc(m) : '') + '</th>'; }).join('') + '<th>Pts</th></tr>';
-    var rows = done ? rk : g.filter(Boolean);
+    // Rodney 2026-12-12: list players in play order (game 1's order), not by points/winners.
+    var rows = gameOrder(r, 0) && g.every(Boolean) ? gameOrder(r, 0) : g.filter(Boolean);
     if (!g.filter(Boolean).length) rows = [];
     rows.forEach(function(k){
       var cls = adv ? (adv.indexOf(k) >= 0 ? 'adv' : 'out') : '';
@@ -199,8 +200,8 @@
     var h = '<div class="top"><div><div class="brand">X-GOLF PINGOLF · SAT DEC 12</div><h1>Playoffs</h1></div>' +
       '<div class="qrc"><div class="pts">Each game: 1st 4 pts · 2nd 2 · 3rd 1 · 4th 0<br>Tie for a spot: one game of Ali</div><img id="qrImg" alt=""></div></div>';
     h += '<div class="grid">' + roundCard(0) + roundCard(1);
-    h += '<div class="card fin"><h2>Final standings</h2><div class="sub">Top 4 are paid</div><ol>' +
-      fp.map(function(k, i){ return '<li class="' + (i === 0 && k ? 'w' : '') + '"><b>' + (i + 1) + '</b>' + (k ? esc(nm(k)) : '<span class="tbd">–</span>') + '</li>'; }).join('') + '</ol>';
+    // Rodney 2026-12-12: no winners/final standings on the TV, just the seeds.
+    h += '<div class="card fin"><h2>Seeds</h2><div class="sub">Top 2 have a bye</div>';
     h += '<div class="seedlist">' + S.seeds.map(function(k, i){ return '<div>Seed ' + (i + 1) + ': <b>' + (k ? esc(nm(k)) : '–') + '</b>' + (i < 2 ? ' (bye)' : '') + '</div>'; }).join('') + '</div></div>';
     h += '</div>';
     document.getElementById('view').innerHTML = h;
