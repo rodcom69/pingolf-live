@@ -49,6 +49,8 @@
   .prizes{display:grid;grid-template-columns:1fr 1fr;gap:1vh .8vw;margin-top:1.2vh}
   .prizes div{background:#2a2614;border:2px solid var(--line);border-radius:12px;padding:.8vh .6vw;text-align:center}
   .prizes span{display:block;font-size:clamp(12px,1.7vh,20px);color:var(--dim);font-weight:700}
+  .prizes em{display:block;font-style:normal;font-weight:800;color:var(--ink);font-size:clamp(14px,2.4vh,30px);margin-top:.4vh}
+  .prizes .champ{border-color:var(--gold);background:#3a3214}
   .prizes b{font-family:Teko,Impact,sans-serif;font-size:clamp(26px,5vh,60px);line-height:1;color:var(--gold)}
   .seedlist{margin-top:1.6vh;border-top:2px solid var(--line);padding-top:1.2vh}
   .seedlist div{font-size:clamp(13px,1.9vh,23px);font-weight:600;color:var(--dim);margin:.3vh 0}
@@ -218,7 +220,7 @@
     var pot = Math.max(0, PAY.paid - PAY.n), pays = [50, 25, 15, 10].map(function(p){ return Math.floor(pot * p / 100); });
     pays[0] += pot - pays.reduce(function(a, b){ return a + b; }, 0);
     h += '<div class="card fin"><h2>Prize money · $' + pot + '</h2><div class="prizes">' +
-      pays.map(function(v, i){ return '<div><span>' + ['1st', '2nd', '3rd', '4th'][i] + '</span><b>$' + v + '</b></div>'; }).join('') + '</div>';
+      pays.map(function(v, i){ return '<div' + (fp[i] && i === 0 ? ' class="champ"' : '') + '><span>' + ['1st', '2nd', '3rd', '4th'][i] + '</span><b>$' + v + '</b>' + (fp[i] ? '<em>' + esc(nm(fp[i])) + '</em>' : '') + '</div>'; }).join('') + '</div>';
     h += '<h2 style="margin-top:2.4vh">Seeds</h2><div class="sub">Top 2 have a bye</div>';
     h += '<div class="seedlist">' + S.seeds.map(function(k, i){ return '<div>Seed ' + (i + 1) + ': <b>' + (k ? esc(nm(k)) : '–') + '</b>' + (i < 2 ? ' (bye)' : '') + '</div>'; }).join('') + '</div></div>';
     h += '</div>';
