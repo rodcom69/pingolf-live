@@ -95,7 +95,7 @@
   var db = firebase.firestore(), FV = firebase.firestore.FieldValue;
   var ref = db.collection('playoffs').doc(EVENT_ID);
   var S = blank(), names = {}, pin = null;
-  function blank(){ return {seeds: ['', '', '', '', '', ''], banks: [null, null], res: [[{}, {}, {}], [{}, {}, {}]], tb: [[], []]}; }
+  function blank(){ return {seeds: ['', '', '', '', '', ''], banks: [null, null], res: [[{}, {}, {}], [{}, {}, {}]], tb: [[], []], ord: [[[], [], []], [[], [], []]]}; }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function nm(k){ return names[k] || k || ''; }
   function short(k){ var n = nm(k).trim().split(/\s+/); return n.length > 1 ? n[0] + ' ' + n[n.length - 1][0].toUpperCase() + '.' : (n[0] || ''); }
@@ -111,7 +111,15 @@
     var g = [S.seeds[0], S.seeds[1]].concat(q || ['', '']);
     return g.slice().sort(function(a, b){ return (seedOf(a) || 99) - (seedOf(b) || 99); });
   }
+  // Play order: the organizer's order for that game when set (all 4 players tapped), otherwise the
+  // default rotation. Once any game in a round has a custom order, unset games show "order TBD".
+  function customOrd(r, gi){
+    var g = group(r), o = (S.ord && S.ord[r] && S.ord[r][gi]) || [];
+    return o.length === 4 && o.every(function(k){ return g.indexOf(k) >= 0; }) ? o : null;
+  }
   function gameOrder(r, gi){
+    var c = customOrd(r, gi); if (c) return c;
+    if ([0, 1, 2].some(function(i){ return customOrd(r, i); })) return null;
     var g = group(r);
     return ORDER[gi].map(function(i){ return g[i]; });
   }
@@ -179,6 +187,7 @@
     // play order for each game
     if (g.every(Boolean)) {
       h += '<div class="order">' + bank.map(function(m, gi){
+        if (!gameOrder(r, gi)) return '<div>G' + (gi + 1) + (m ? ' ' + esc(m) : '') + ': <b>order TBD</b></div>';
         return '<div>G' + (gi + 1) + (m ? ' ' + esc(m) : '') + ': ' + gameOrder(r, gi).map(function(k, i){ return '<span class="ord">' + (i + 1) + '</span><b>' + esc(short(k)) + '</b>'; }).join(' ') + '</div>';
       }).join('') + '</div>';
     }
@@ -225,8 +234,12 @@
         BANKS.map(function(b, bi){ return '<button data-bank="' + r + ':' + bi + '" class="' + (S.banks[r] === bi ? 'on' : '') + '">Bank ' + (bi + 1) + '</button>'; }).join('') + '</div>';
       if (!g.every(Boolean)) { h += '<div class="muted" style="margin-top:8px">' + (r === 0 ? 'Pick seeds 3–6 first.' : 'Finish Round 1 (and any Ali tiebreak) first.') + '</div></div>'; return; }
       bank.forEach(function(m, gi){
-        h += '<div class="game"><b>Game ' + (gi + 1) + (m ? ': ' + esc(m) : '') + '</b> <span class="muted">play order: ' + gameOrder(r, gi).map(function(k, i){ return (i + 1) + '. ' + esc(short(k)); }).join('  ') + '</span>';
-        gameOrder(r, gi).forEach(function(k){
+        var go = gameOrder(r, gi), part = (S.ord[r][gi] || []).filter(function(k){ return g.indexOf(k) >= 0; });
+        h += '<div class="game"><b>Game ' + (gi + 1) + (m ? ': ' + esc(m) : '') + '</b> <span class="muted">play order: ' + (go ? go.map(function(k, i){ return (i + 1) + '. ' + esc(short(k)); }).join('  ') : 'TBD') + '</span>';
+        h += '<div class="row"><span class="muted">Set play order (tap 1st to 4th):</span>' + g.map(function(k){ var i = part.indexOf(k);
+          return '<button data-ord="' + r + ':' + gi + ':' + esc(k) + '" class="' + (i >= 0 ? 'on' : '') + '">' + (i >= 0 ? (i + 1) + '. ' : '') + esc(short(k)) + '</button>'; }).join('') +
+          (part.length ? '<button data-ordclear="' + r + ':' + gi + '">Clear order</button>' : '') + '</div>';
+        (go || g).forEach(function(k){
           h += '<div class="row"><span class="nm">' + esc(nm(k)) + '</span>' + [1, 2, 3, 4].map(function(p){
             return '<button data-res="' + r + ':' + gi + ':' + esc(k) + ':' + p + '" class="' + (S.res[r][gi][k] === p ? 'on' : '') + '">' + placeLabel(p) + '</button>';
           }).join('') + '</div>';
@@ -256,10 +269,13 @@
       var gm = S.res[r][gi];
       Object.keys(gm).forEach(function(o){ if (o !== k && gm[o] === pl) delete gm[o]; }); // one player per place
       if (gm[k] === pl) delete gm[k]; else gm[k] = pl;
-      if (r === 0) { S.res[1] = [{}, {}, {}]; S.tb[1] = []; } // round 1 changed: final group may change
+      if (r === 0) { S.res[1] = [{}, {}, {}]; S.tb[1] = []; S.ord[1] = [[], [], []]; } // round 1 changed: final group may change
       renderAll(); save(); return;
     }
     if (b.dataset.tb) { var t = b.dataset.tb.split(':'), rr = +t[0], kk = t.slice(1).join(':'); if (S.tb[rr].indexOf(kk) < 0) S.tb[rr].push(kk); renderAll(); save(); return; }
+    if (b.dataset.ord) { var o = b.dataset.ord.split(':'), or = +o[0], og = +o[1], ok = o.slice(2).join(':'), L = S.ord[or][og] = (S.ord[or][og] || []).filter(function(k){ return group(or).indexOf(k) >= 0; });
+      var ix = L.indexOf(ok); if (ix >= 0) L.splice(ix); else if (L.length < 4) L.push(ok); renderAll(); save(); return; }
+    if (b.dataset.ordclear) { var oc = b.dataset.ordclear.split(':'); S.ord[+oc[0]][+oc[1]] = []; renderAll(); save(); return; }
     if (b.dataset.tbclear) { S.tb[+b.dataset.tbclear] = []; renderAll(); save(); return; }
   });
   document.getElementById('editor').addEventListener('change', function(e){
@@ -267,7 +283,7 @@
     var i = +s.dataset.seed, v = s.value;
     S.seeds = S.seeds.map(function(k, j){ return j !== i && k === v ? '' : k; });
     S.seeds[i] = v;
-    S.res = [[{}, {}, {}], [{}, {}, {}]]; S.tb = [[], []];
+    S.res = [[{}, {}, {}], [{}, {}, {}]]; S.tb = [[], []]; S.ord = [[[], [], []], [[], [], []]];
     renderAll(); save();
   });
 
