@@ -316,6 +316,19 @@ service cloud.firestore {
       allow read, delete: if false;
     }
 
+    // Playoff bracket (Dec 12, 2026): one doc per event, the whole bracket as a JSON string.
+    // Anyone can read it (venue TV); only the organizer or that event's location admin can change it.
+    match /playoffs/{eventId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['state', 'updatedAt', 'unlockId'])
+                    && request.resource.data.state is string && request.resource.data.state.size() <= 20000
+                    && request.resource.data.updatedAt is int
+                    && (adminProved(request.resource.data)
+                        || locProved(request.resource.data.get('unlockId', ''),
+                                     get(db('events/' + eventId)).data.get('loc', '')));
+      allow delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
