@@ -5,13 +5,13 @@
   :root{--bg:#12110a;--ink:#f2eddd;--dim:#b8ab86;--gold:#e0ac3f;--green:#3fae6f;}
   *{box-sizing:border-box;margin:0}
   body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;}
-  .tv{width:1920px;height:1080px;padding:70px 110px;border-bottom:18px solid var(--gold);display:flex;flex-direction:column;justify-content:center}
+  .tv{width:1920px;height:1080px;padding:50px 110px;border-bottom:18px solid var(--gold);display:flex;flex-direction:column;justify-content:center}
   .brand{font-family:Teko,sans-serif;font-weight:700;font-size:56px;color:var(--gold);letter-spacing:.02em;line-height:1}
-  h1{font-family:Teko,sans-serif;font-weight:700;font-size:140px;line-height:.9;margin:6px 0 40px}
-  ol{list-style:none;padding:0;display:grid;gap:38px}
-  li{display:flex;gap:30px;align-items:flex-start;font-size:52px;font-weight:800;line-height:1.12}
+  h1{font-family:Teko,sans-serif;font-weight:700;font-size:130px;line-height:.9;margin:6px 0 30px}
+  ol{list-style:none;padding:0;display:grid;gap:26px;max-width:1700px}
+  li{display:flex;gap:30px;align-items:flex-start;font-size:48px;font-weight:800;line-height:1.12}
   li b{flex:none;width:80px;height:80px;border-radius:50%;background:var(--green);color:#0d1a10;display:flex;align-items:center;justify-content:center;font-size:46px}
-  li small{display:block;font-size:34px;font-weight:500;color:var(--dim);margin-top:8px}
+  li small{display:block;font-size:31px;font-weight:500;color:var(--dim);margin-top:8px}
   .qrc{position:absolute;top:44px;right:90px;display:flex;flex-direction:column;align-items:center;gap:8px}
   .qrc div{width:200px;height:200px;background:#fff;border-radius:14px;padding:12px}
   .qrc svg{width:100%;height:100%;display:block}
@@ -23,10 +23,11 @@
   <div class="brand">X-GOLF PINGOLF · SAT DEC 12</div>
   <h1>Tournament rules</h1>
   <ol>
-    <li><b>1</b><div>Game goes down? It's removed<small>If a machine breaks before every player has played it, that hole comes out for everyone</small></div></li>
-    <li><b>2</b><div>Play officially ends at 3 PM<small>Here before 1 PM and playing at a good pace? We'll let you finish your card</small></div></li>
-    <li><b>3</b><div>Extra balls OFF on modern games<small>Play them on the older games</small></div></li>
-    <li><b>4</b><div>Finals: top half of the field<small>Spots in multiples of 4 · groups of 4, PAPA style · 3-game banks</small></div></li>
+    <li><b>1</b><div>No practice once we start at noon<small>No games until your card is done · then play, but be mindful of others still finishing</small></div></li>
+    <li><b>2</b><div>Game goes down? It's removed<small>If a machine breaks before every player has played it, that hole comes out for everyone</small></div></li>
+    <li><b>3</b><div>Play officially ends at 3 PM<small>Here before 1 PM and playing at a good pace? We'll let you finish your card</small></div></li>
+    <li><b>4</b><div>Extra balls OFF on modern games<small>Play them on the older games</small></div></li>
+    <li><b>5</b><div>Finals: top half of the field<small>Spots in multiples of 4 · groups of 4, PAPA style · 3-game banks</small></div></li>
   </ol>
 </div><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>var q = qrcode(0, 'M'); q.addData('https://playpingolf.com/dec12'); q.make(); document.getElementById('qr').innerHTML = q.createSvgTag({cellSize: 8, margin: 0, scalable: true});</script>
