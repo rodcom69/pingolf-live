@@ -171,7 +171,9 @@
     var g = group(r), bank = bankGames(r), t = totals(r), rk = ranked(r), adv = r === 0 ? advancers(0) : null;
     var done = gamesDone(r), tie = openTie(r);
     var title = r === 0 ? 'Round 1' : 'Final';
-    var sub = r === 0 ? 'Seeds 3–6 · top 2 advance' : 'Seeds 1–2 + Round 1 winners';
+    var bye = [S.seeds[0], S.seeds[1]].filter(Boolean).map(short).map(esc).join(' and ');
+    var sub = r === 0 ? 'Top 2 from this round advance to the final' + (bye ? ' with ' + bye : '')
+                      : (bye ? bye + ' (byes)' : 'Seeds 1–2') + ' + top 2 from Round 1';
     var h = '<div class="card"><h2>' + title + ' · ' + (hasBank(r) ? 'Bank ' + (S.banks[r] + 1) : 'Bank: players’ pick') + '</h2><div class="sub">' + sub + '</div>';
     h += '<table><tr><th class="name">Player</th>' + bank.map(function(m, i){ return '<th>G' + (i + 1) + (m ? '<br>' + esc(m) : '') + '</th>'; }).join('') + '<th>Pts</th></tr>';
     // Rodney 2026-12-12: list players in play order (game 1's order), not by points/winners.
