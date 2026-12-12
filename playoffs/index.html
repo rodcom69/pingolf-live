@@ -203,6 +203,8 @@
       h += '<div class="order"><div style="color:var(--gold);font-size:clamp(14px,2.1vh,26px)">' + (S.seeds[0] ? esc(short(S.seeds[0])) + ' picks the bank' : 'Top seed picks the bank') + (hasBank(0) ? ' · Bank ' + (S.banks[0] + 1) + ' was used in Round 1, so it can’t be picked' : '') + ':</div>' +
         BANKS.map(function(bk, i){ return S.banks[0] === i ? '' : '<div>Bank ' + (i + 1) + ': <b>' + bk.map(esc).join(' · ') + '</b></div>'; }).join('') + '</div>';
     }
+    // Settled Ali tiebreaks (e.g. 5th/6th in Round 1): show who won (Rodney 2026-12-12).
+    if (!tie && (S.tb[r] || []).length >= 2) h += '<div class="note">Ali tiebreak: ' + S.tb[r].map(short).map(esc).join(' beat ') + (r === 0 ? ' (5th/6th)' : '') + '</div>';
     if (tie) h += '<div class="note">Tie: ' + tie.map(short).map(esc).join(' vs ') + ' → one game of Ali</div>';
     return h + '</div>';
   }
