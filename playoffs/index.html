@@ -95,11 +95,14 @@
   var db = firebase.firestore(), FV = firebase.firestore.FieldValue;
   var ref = db.collection('playoffs').doc(EVENT_ID);
   var S = blank(), names = {}, pin = null;
-  function blank(){ return {seeds: ['', '', '', '', '', ''], banks: [0, 1], res: [[{}, {}, {}], [{}, {}, {}]], tb: [[], []]}; }
+  function blank(){ return {seeds: ['', '', '', '', '', ''], banks: [null, null], res: [[{}, {}, {}], [{}, {}, {}]], tb: [[], []]}; }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function nm(k){ return names[k] || k || ''; }
   function short(k){ var n = nm(k).trim().split(/\s+/); return n.length > 1 ? n[0] + ' ' + n[n.length - 1][0].toUpperCase() + '.' : (n[0] || ''); }
   function seedOf(k){ return S.seeds.indexOf(k) + 1; }
+  // Players pick the bank (Rodney 2026-12-12): null until the organizer taps the one they chose.
+  function hasBank(r){ return S.banks[r] !== null && S.banks[r] !== undefined && !!BANKS[S.banks[r]]; }
+  function bankGames(r){ return hasBank(r) ? BANKS[S.banks[r]] : ['', '', '']; }
 
   // ---------- bracket logic ----------
   function group(r){
@@ -157,12 +160,12 @@
   // ---------- TV / public view ----------
   function placeLabel(p){ return p ? ['1st', '2nd', '3rd', '4th'][p - 1] : '–'; }
   function roundCard(r){
-    var g = group(r), bank = BANKS[S.banks[r]], t = totals(r), rk = ranked(r), adv = r === 0 ? advancers(0) : null;
+    var g = group(r), bank = bankGames(r), t = totals(r), rk = ranked(r), adv = r === 0 ? advancers(0) : null;
     var done = gamesDone(r), tie = openTie(r);
     var title = r === 0 ? 'Round 1' : 'Final';
     var sub = r === 0 ? 'Seeds 3–6 · top 2 advance' : 'Seeds 1–2 + Round 1 winners';
-    var h = '<div class="card"><h2>' + title + ' · Bank ' + (S.banks[r] + 1) + '</h2><div class="sub">' + sub + '</div>';
-    h += '<table><tr><th class="name">Player</th>' + bank.map(function(m, i){ return '<th>G' + (i + 1) + '<br>' + esc(m) + '</th>'; }).join('') + '<th>Pts</th></tr>';
+    var h = '<div class="card"><h2>' + title + ' · ' + (hasBank(r) ? 'Bank ' + (S.banks[r] + 1) : 'Bank: players’ pick') + '</h2><div class="sub">' + sub + '</div>';
+    h += '<table><tr><th class="name">Player</th>' + bank.map(function(m, i){ return '<th>G' + (i + 1) + (m ? '<br>' + esc(m) : '') + '</th>'; }).join('') + '<th>Pts</th></tr>';
     var rows = done ? rk : g.filter(Boolean);
     if (!g.filter(Boolean).length) rows = [];
     rows.forEach(function(k){
@@ -176,7 +179,7 @@
     // play order for each game
     if (g.every(Boolean)) {
       h += '<div class="order">' + bank.map(function(m, gi){
-        return '<div>G' + (gi + 1) + ' ' + esc(m) + ': ' + gameOrder(r, gi).map(function(k, i){ return '<span class="ord">' + (i + 1) + '</span><b>' + esc(short(k)) + '</b>'; }).join(' ') + '</div>';
+        return '<div>G' + (gi + 1) + (m ? ' ' + esc(m) : '') + ': ' + gameOrder(r, gi).map(function(k, i){ return '<span class="ord">' + (i + 1) + '</span><b>' + esc(short(k)) + '</b>'; }).join(' ') + '</div>';
       }).join('') + '</div>';
     }
     if (tie) h += '<div class="note">Tie: ' + tie.map(short).map(esc).join(' vs ') + ' → one game of Ali</div>';
@@ -217,12 +220,12 @@
     }
     h += '</div></div>';
     [0, 1].forEach(function(r){
-      var g = group(r), bank = BANKS[S.banks[r]];
-      h += '<div class="card"><h3>' + (r === 0 ? 'Round 1 (seeds 3–6)' : 'Final') + '</h3><label>Bank</label><div class="row">' +
+      var g = group(r), bank = bankGames(r);
+      h += '<div class="card"><h3>' + (r === 0 ? 'Round 1 (seeds 3–6)' : 'Final') + '</h3><label>Bank the players picked</label><div class="row">' +
         BANKS.map(function(b, bi){ return '<button data-bank="' + r + ':' + bi + '" class="' + (S.banks[r] === bi ? 'on' : '') + '">Bank ' + (bi + 1) + '</button>'; }).join('') + '</div>';
       if (!g.every(Boolean)) { h += '<div class="muted" style="margin-top:8px">' + (r === 0 ? 'Pick seeds 3–6 first.' : 'Finish Round 1 (and any Ali tiebreak) first.') + '</div></div>'; return; }
       bank.forEach(function(m, gi){
-        h += '<div class="game"><b>Game ' + (gi + 1) + ': ' + esc(m) + '</b> <span class="muted">play order: ' + gameOrder(r, gi).map(function(k, i){ return (i + 1) + '. ' + esc(short(k)); }).join('  ') + '</span>';
+        h += '<div class="game"><b>Game ' + (gi + 1) + (m ? ': ' + esc(m) : '') + '</b> <span class="muted">play order: ' + gameOrder(r, gi).map(function(k, i){ return (i + 1) + '. ' + esc(short(k)); }).join('  ') + '</span>';
         gameOrder(r, gi).forEach(function(k){
           h += '<div class="row"><span class="nm">' + esc(nm(k)) + '</span>' + [1, 2, 3, 4].map(function(p){
             return '<button data-res="' + r + ':' + gi + ':' + esc(k) + ':' + p + '" class="' + (S.res[r][gi][k] === p ? 'on' : '') + '">' + placeLabel(p) + '</button>';
@@ -247,7 +250,7 @@
     if (b.id === 'pinBtn') { var v = document.getElementById('pin').value.trim(); if (/^\d{4,8}$/.test(v)) { pin = v; try { sessionStorage.setItem('pingolf_playoff_pin', v); } catch(x){} save(); } return; }
     if (b.id === 'saveBtn') { save(); return; }
     if (b.id === 'resetBtn') { S.res = [[{}, {}, {}], [{}, {}, {}]]; S.tb = [[], []]; renderAll(); save(); return; }
-    if (b.dataset.bank) { var p = b.dataset.bank.split(':'); S.banks[+p[0]] = +p[1]; renderAll(); save(); return; }
+    if (b.dataset.bank) { var p = b.dataset.bank.split(':'); S.banks[+p[0]] = S.banks[+p[0]] === +p[1] ? null : +p[1]; renderAll(); save(); return; }
     if (b.dataset.res) {
       var q = b.dataset.res.split(':'), r = +q[0], gi = +q[1], pl = +q[q.length - 1], k = q.slice(2, -1).join(':');
       var gm = S.res[r][gi];
