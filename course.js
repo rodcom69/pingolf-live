@@ -204,21 +204,21 @@ COURSES['zac-2026'] = {
 };
 // Finance Holiday Party (Rodney 2026-12-11): Mon Dec 14 at the Pinball Gallery (81 Lancaster Ave, Malvern PA;
 // lineup from Pinball Map location 6643, 81 machines). 9 holes picked for variety, oldest to newest: 1979-2024,
-// five makers (Rodney: not Labyrinth, not Grand Lizard). Very easy targets; cut twice on 2026-12-13 (about 1/8 of normal) because most guests aren't pinball players (Rodney). No PIN (EVENT_NO_PIN).
+// five makers (Rodney: not Labyrinth, not Grand Lizard). Very easy targets; halved on 2026-12-13 because most guests aren't pinball players (Rodney: that's enough, not easier). No PIN (EVENT_NO_PIN).
 // simple: no email/IFPA asks anywhere (welcome step or cards). Link-only test event `finance` -> playpingolf.com/finance.
 COURSES['gallery-finance-2026'] = {
   name: "Pinball Gallery · 9 holes",
   brand: "FINANCE HOLIDAY PINGOLF", place: "Pinball Gallery, Malvern", mulligans: 1, simple: true,
   holes: [
-    {n:1, name:"Paragon", img:"paragon", target:15000, label:"15K"},
-    {n:2, name:"Seawitch", img:"seawitch", target:40000, label:"40K"},
-    {n:3, name:"Eight Ball Deluxe", img:"eight-ball-deluxe", target:50000, label:"50K"},
-    {n:4, name:"Sorcerer", img:"sorcerer", target:250000, label:"250K"},
-    {n:5, name:"Fish Tales", img:"fish-tales", target:3000000, label:"3M"},
-    {n:6, name:"World Cup Soccer", img:"world-cup-soccer", target:100000000, label:"100M"},
-    {n:7, name:"Jurassic Park", img:"jurassic-park-premium", target:15000000, label:"15M"},
-    {n:8, name:"Godzilla", img:"godzilla-premium", target:30000000, label:"30M"},
-    {n:9, name:"JAWS", img:"pc-jaws", target:10000000, label:"10M"}
+    {n:1, name:"Paragon", img:"paragon", target:25000, label:"25K"},
+    {n:2, name:"Seawitch", img:"seawitch", target:60000, label:"60K"},
+    {n:3, name:"Eight Ball Deluxe", img:"eight-ball-deluxe", target:75000, label:"75K"},
+    {n:4, name:"Sorcerer", img:"sorcerer", target:400000, label:"400K"},
+    {n:5, name:"Fish Tales", img:"fish-tales", target:5000000, label:"5M"},
+    {n:6, name:"World Cup Soccer", img:"world-cup-soccer", target:150000000, label:"150M"},
+    {n:7, name:"Jurassic Park", img:"jurassic-park-premium", target:25000000, label:"25M"},
+    {n:8, name:"Godzilla", img:"godzilla-premium", target:50000000, label:"50M"},
+    {n:9, name:"JAWS", img:"pc-jaws", target:15000000, label:"15M"}
   ]
 };
 // Machine rosters per location (not courses): every machine at the venue, so a course can be
