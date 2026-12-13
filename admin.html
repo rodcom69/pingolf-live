@@ -82,6 +82,14 @@
   .sect{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-dim);margin:14px 0 4px;}
   .ev-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border);}
   .ev-row:last-child{border-bottom:none;}
+  .ev-group{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:14px 0 2px;}
+  .ev-group:first-child{margin-top:4px;}
+  .ev-row .nm a{color:inherit;opacity:.75;}
+  details.ev-done summary, details.tools summary{cursor:pointer;font-weight:800;padding:6px 0;}
+  details.ev-done summary{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin-top:14px;}
+  details.tools{margin-top:12px;}
+  details.tools > summary{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);}
+  details.tools[open] > summary{border-radius:12px 12px 0 0;}
   .ev-row .nm{flex:1;min-width:0;}
   .ev-row .nm b{display:block;}
   .ev-row select{width:auto;padding:6px 8px;font-size:13px;}
@@ -167,6 +175,7 @@
       </div>
     </div>
     <div id="players"></div>
+    <details class="tools" id="toolsBox"><summary>More tools · player emails, location PINs</summary>
     <div class="card" id="emailCard">
       <div class="row">
         <div style="flex:1;"><b>Player emails</b><div class="dim small">Optional emails players gave at sign-in (for PIN help and the news list). Only your Google account can see them.</div></div>
@@ -206,6 +215,7 @@
       </div>
       <div id="locPinList" hidden style="margin-top:10px;"></div>
     </div>
+    </details>
     <div class="card" id="moveCard" hidden>
       <div class="row">
         <div style="flex:1;"><b>Move all scores</b><div class="dim small">Moves every score shown above to another event (for example, test scores entered under the wrong event)</div></div>
@@ -458,9 +468,10 @@
   }
   function renderEventSelect(){
     var list = allScoreEvents();
-    $('eventSelect').innerHTML = list.map(function(e){
-      return '<option value="' + esc(e.id) + '">' + esc(e.stray ? e.name : eventTitle(e) + ' \u00b7 ' + e.status) + '</option>';
-    }).join('');
+    function opt(e){ return '<option value="' + esc(e.id) + '">' + esc(e.stray ? e.name : e.name + (e.status === 'closed' ? ' (finished)' : e.status === 'upcoming' ? ' (upcoming)' : '')) + '</option>'; }
+    var strays = list.filter(function(e){ return e.stray; });
+    $('eventSelect').innerHTML = groupedEvents(list).map(function(g){ return '<optgroup label="' + esc(g.label) + '">' + g.items.map(opt).join('') + '</optgroup>'; }).join('') +
+      (strays.length ? '<optgroup label="Scores with no event">' + strays.map(opt).join('') + '</optgroup>' : '');
     var keep = currentEvent && list.find(function(e){ return e.id === currentEvent.id; });
     var pick = keep || list.find(function(e){ return e.status === 'open' && !e.test; }) || list.find(function(e){ return e.status === 'open'; }) || list[0];
     if (pick) { $('eventSelect').value = pick.id; selectEvent(pick); }
@@ -495,6 +506,18 @@
     }, function(err){ setStatus('Lost connection (' + err.message + ')', 'err'); });
   }
 
+  // Events in groups (Rodney 2026-12-13, "clean up the admin screens"): open ones by kind, finished ones folded away.
+  function eventGroup(e){
+    if (e.status === 'closed') return 'done';
+    if (eventNoPin(e)) return 'party';
+    if (courseInfo(e.course).group === 'home') return 'home';
+    return 'venue';
+  }
+  var EVENT_GROUPS = [['venue', 'Locations'], ['home', 'Home courses'], ['party', 'Parties (one-time link)'], ['done', 'Finished']];
+  function groupedEvents(list){
+    return EVENT_GROUPS.map(function(g){ return {key: g[0], label: g[1], items: list.filter(function(e){ return !e.stray && eventGroup(e) === g[0]; })}; })
+      .filter(function(g){ return g.items.length; });
+  }
   function renderEventList(){
     var el = $('eventList');
     if (!EVENTS.length) {
@@ -511,12 +534,20 @@
       };
       return;
     }
-    el.innerHTML = EVENTS.map(function(e){
-      return '<div class="ev-row"><div class="nm"><b>' + esc(eventTitle(e)) + '</b><span class="dim small">' +
-        esc([e.location, eventWhen(e)].filter(Boolean).join(' \u00b7 ')) + ' \u00b7 ?e=' + esc(e.id) + '</span></div>' +
+    function row(e){
+      var loc = e.loc || courseLoc(e.course);
+      var links = '<a href="./?e=' + encodeURIComponent(e.id) + '" target="_blank">open</a>' +
+        (!LOC && loc && loc !== 'xgolf' ? ' \u00b7 <a href="admin/' + encodeURIComponent(loc) + '/" target="_blank">location admin</a>' : '');
+      return '<div class="ev-row"><div class="nm"><b>' + esc(e.name) + '</b><span class="dim small">' +
+        esc([e.location, e.status === 'closed' ? eventWhen(e) : ''].filter(Boolean).join(' \u00b7 ')) + (e.location ? ' \u00b7 ' : '') + links + '</span></div>' +
         '<select data-ev="' + esc(e.id) + '" class="' + (e.status === 'open' ? 'st-open' : '') + '">' +
           EVENT_STATUSES.map(function(st){ return '<option value="' + st + '"' + (st === e.status ? ' selected' : '') + '>' + ({upcoming:'Upcoming', open:'Open', closed:'Finished'})[st] + '</option>'; }).join('') +
         '</select><button class="btn sm" data-edit="' + esc(e.id) + '">Edit</button></div>';
+    }
+    el.innerHTML = groupedEvents(EVENTS).map(function(g){
+      var rows = g.items.map(row).join('');
+      if (g.key === 'done') return '<details class="ev-done"><summary>' + esc(g.label) + ' (' + g.items.length + ')</summary>' + rows + '</details>';
+      return (EVENTS.length > 4 ? '<div class="ev-group">' + esc(g.label) + '</div>' : '') + rows;
     }).join('');
     el.querySelectorAll('select[data-ev]').forEach(function(sel){
       sel.onchange = function(){
