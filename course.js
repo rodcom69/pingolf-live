@@ -474,7 +474,7 @@ COURSES['xgolf-2026-12-12'] = Object.assign({}, COURSES['xgolf-2026-12'], {
 });
 // X-Golf Time Machine (Rodney 2026-12-13: "a fun course at xgolf, nine holes from a variety of game types").
 // 9 of the 18 X-Golf machines, one per era/type, played oldest to newest: EM, 5-ball classic, two early solid state
-// (SeaWitch, Ali; Cyclopes left out for reliability, Rodney 2026-12-13), 90s DMD, sports oddball, retro remake, boutique newcomer, modern Stern. Practice Open targets (extra balls on). No mulligan.
+// (SeaWitch, Ali; Cyclopes left out for reliability; Rodney 2026-12-13: Cyclopes only on 18-hole events), 90s DMD, sports oddball, retro remake, boutique newcomer, modern Stern. Practice Open targets (extra balls on). No mulligan.
 COURSES['xgolf-time-machine'] = {
   name: 'X-Golf Time Machine · 9 machines',
   brand: 'XGOLF PINGOLF', place: 'Chester Springs, PA',
