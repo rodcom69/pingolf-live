@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pingolf Dec 12 · Playoffs</title>
+<link rel="icon" href="/icons/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+  /* Dec 12 playoff bracket (Rodney 2026-12-12). Top 6: seeds 3-6 play Round 1 on one bank (3 games),
+     top 2 advance; seeds 1-2 + those 2 play the Final on another bank (3 games).
+     Each game: 1st 4 pts, 2nd 2, 3rd 1, 4th 0. Ties for a spot: one game of Ali (organizer picks the winner).
+     View: /playoffs/dec12/ (TV, live). Edit: /playoffs/dec12/?edit (organizer or X-Golf location PIN). */
+  :root{--bg:#12110a;--panel:#1c1a10;--line:#2c291c;--ink:#f2eddd;--dim:#b8ab86;--gold:#e0ac3f;--green:#3fae6f;--red:#d9604a;}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+  body.tv{height:100vh;overflow:hidden}
+  .wrap{max-width:1880px;margin:0 auto;padding:2.2vh 2.4vw 3vh}
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+  .brand{font-family:Teko,sans-serif;font-weight:700;color:var(--gold);font-size:clamp(22px,3.4vh,44px);letter-spacing:.03em;line-height:1}
+  h1{font-family:Teko,sans-serif;font-weight:700;font-size:clamp(44px,9vh,110px);line-height:.85;margin:.4vh 0 0}
+  .pts{font-size:clamp(14px,2vh,24px);color:var(--dim);font-weight:600;text-align:right}
+  .qrc{display:flex;align-items:center;gap:12px}
+  .qrc img{width:clamp(80px,12vh,150px);height:clamp(80px,12vh,150px);background:#fff;border-radius:10px;padding:6px;image-rendering:pixelated}
+  .grid{display:grid;grid-template-columns:1fr 1fr .62fr;gap:1.6vw;margin-top:2vh}
+  @media (max-width:1100px){ .grid{grid-template-columns:1fr} body.tv{height:auto;overflow:auto} }
+  .card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:1.6vh 1.2vw}
+  .card h2{font-family:Teko,sans-serif;font-weight:700;font-size:clamp(28px,4.6vh,56px);margin:0;line-height:1;color:var(--gold)}
+  .card .sub{color:var(--dim);font-weight:600;font-size:clamp(13px,1.8vh,22px);margin:.3vh 0 1.2vh}
+  table{width:100%;border-collapse:collapse;font-size:clamp(14px,2.2vh,28px)}
+  th{font-family:Teko,sans-serif;font-weight:600;color:var(--dim);font-size:clamp(14px,2.1vh,26px);text-align:center;padding:.3vh .3vw;letter-spacing:.03em;line-height:1.05}
+  th.name{text-align:left}
+  td{padding:.75vh .3vw;border-top:1px solid var(--line);text-align:center;font-weight:700}
+  td.name{text-align:left;white-space:nowrap}
+  td.name small{color:var(--dim);font-weight:600;margin-right:.4em}
+  td.tot{font-family:Teko,sans-serif;font-size:1.5em;color:var(--gold)}
+  tr.adv td.name{color:var(--green)}
+  tr.adv td.name::after{content:" \2713"}
+  tr.out td{color:#8d8268}
+  .ord{display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;background:#2a2716;color:var(--dim);font-size:.8em;margin-right:.25em}
+  .place{font-family:Teko,sans-serif;font-size:1.3em}
+  .p1{color:var(--gold)} .p0{color:#8d8268}
+  .order{margin-top:1.2vh;display:grid;gap:.6vh}
+  .order div{font-size:clamp(12px,1.75vh,21px);color:var(--dim);font-weight:600}
+  .order b{color:var(--ink)}
+  .note{margin-top:1vh;color:var(--gold);font-weight:700;font-size:clamp(13px,1.9vh,22px)}
+  .fin ol{list-style:none;margin:0;padding:0;display:grid;gap:.9vh}
+  .fin li{display:flex;align-items:center;gap:.8vw;font-size:clamp(16px,2.6vh,34px);font-weight:800}
+  .fin li b{flex:none;width:2em;height:2em;border-radius:50%;background:#2a2716;color:var(--dim);display:flex;align-items:center;justify-content:center;font-size:.8em}
+  .fin li.w b{background:var(--gold);color:#1a1405}
+  .fin li span.tbd{color:#6f6650;font-weight:600}
+  .prizes{display:grid;grid-template-columns:1fr 1fr;gap:1vh .8vw;margin-top:1.2vh}
+  .prizes div{background:#2a2614;border:2px solid var(--line);border-radius:12px;padding:.8vh .6vw;text-align:center}
+  .prizes span{display:block;font-size:clamp(12px,1.7vh,20px);color:var(--dim);font-weight:700}
+  .prizes em{display:block;font-style:normal;font-weight:800;color:var(--ink);font-size:clamp(14px,2.4vh,30px);margin-top:.4vh}
+  .prizes .champ{border-color:var(--gold);background:#3a3214}
+  .prizes b{font-family:Teko,Impact,sans-serif;font-size:clamp(26px,5vh,60px);line-height:1;color:var(--gold)}
+  .seedlist{margin-top:1.6vh;border-top:2px solid var(--line);padding-top:1.2vh}
+  .seedlist div{font-size:clamp(13px,1.9vh,23px);font-weight:600;color:var(--dim);margin:.3vh 0}
+  .seedlist div b{color:var(--ink)}
+  .bar{position:fixed;left:0;right:0;bottom:0;height:1.2vh;background:var(--gold)}
+  body:not(.tv) .bar{display:none}
+  /* editor */
+  .ed{max-width:1100px;margin:24px auto;padding:0 16px 60px}
+  .ed .card{margin-top:16px}
+  .ed label{display:block;font-weight:700;color:var(--dim);margin:10px 0 4px}
+  .ed select,.ed input{font:inherit;font-size:17px;padding:8px 10px;border-radius:8px;border:1px solid #4a4530;background:#0f0e08;color:var(--ink);min-width:220px}
+  .ed button{font:inherit;font-weight:700;font-size:15px;padding:8px 12px;border-radius:8px;border:1px solid #4a4530;background:#24210f;color:var(--ink);cursor:pointer}
+  .ed button.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+  .ed button.pri{background:var(--green);color:#08130c;border-color:var(--green)}
+  .ed .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+  .ed .row .nm{min-width:190px;font-weight:700}
+  .ed .seeds{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 16px}
+  .status{margin:10px 0;font-weight:700}
+  .status.err{color:var(--red)} .status.ok{color:var(--green)}
+  .ed h3{font-family:Teko,sans-serif;font-size:32px;margin:0;color:var(--gold)}
+  .ed .game{border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
+  .ed .muted{color:var(--dim);font-weight:500}
+  a{color:var(--gold)}
+</style></head>
+<body>
+<div id="view" class="wrap"></div>
+<div id="editor" class="ed" hidden></div>
+<div class="bar"></div>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="/course.js?v=2026-12-11e"></script>
+<script>
+(function(){
+  var EVENT_ID = 'xgolf-2026-12-12', LOC = 'xgolf';
+  var POINTS = [4, 2, 1, 0];
+  var BANKS = [
+    ['Seawitch', 'NBA Fastbreak', 'Walking Dead'],
+    ['Mustang', 'Wheel of Fortune', 'Uncanny X-Men'],
+    ['Joker Poker', 'Beatles', 'Dune'],
+    ['Cyclopes', 'Ali', 'Metallica Remastered']
+  ];
+  // Play order per game, by seed within the group (0 = best seed). Each player gets a different spot
+  // each game; the best seed plays last in game 1.
+  var ORDER = [[3, 2, 1, 0], [1, 0, 3, 2], [2, 3, 0, 1]];
+  var EDIT = /[?&]edit\b/.test(location.search);
+  firebase.initializeApp(firebaseConfig);
+  var db = firebase.firestore(), FV = firebase.firestore.FieldValue;
+  var ref = db.collection('playoffs').doc(EVENT_ID);
+  var S = blank(), names = {}, pin = null;
+  function blank(){ return {seeds: ['', '', '', '', '', ''], banks: [null, null], res: [[{}, {}, {}], [{}, {}, {}]], tb: [[], []], ord: [[[], [], []], [[], [], []]]}; }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function nm(k){ return names[k] || k || ''; }
+  function short(k){ var n = nm(k).trim().split(/\s+/); return n.length > 1 ? n[0] + ' ' + n[n.length - 1][0].toUpperCase() + '.' : (n[0] || ''); }
+  function seedOf(k){ return S.seeds.indexOf(k) + 1; }
+  // Players pick the bank (Rodney 2026-12-12): null until the organizer taps the one they chose.
+  function hasBank(r){ return S.banks[r] !== null && S.banks[r] !== undefined && !!BANKS[S.banks[r]]; }
+  function bankGames(r){ return hasBank(r) ? BANKS[S.banks[r]] : ['', '', '']; }
+
+  // ---------- bracket logic ----------
+  function group(r){
+    if (r === 0) return S.seeds.slice(2, 6);
+    var q = advancers(0);
+    var g = [S.seeds[0], S.seeds[1]].concat(q || ['', '']);
+    return g.slice().sort(function(a, b){ return (seedOf(a) || 99) - (seedOf(b) || 99); });
+  }
+  // Play order: the organizer's order for that game when set (all 4 players tapped), otherwise the
+  // default rotation. Once any game in a round has a custom order, unset games show "order TBD".
+  function customOrd(r, gi){
+    var g = group(r), o = (S.ord && S.ord[r] && S.ord[r][gi]) || [];
+    return o.length === 4 && o.every(function(k){ return g.indexOf(k) >= 0; }) ? o : null;
+  }
+  function gameOrder(r, gi){
+    var c = customOrd(r, gi); if (c) return c;
+    if ([0, 1, 2].some(function(i){ return customOrd(r, i); })) return null;
+    var g = group(r);
+    return ORDER[gi].map(function(i){ return g[i]; });
+  }
+  function totals(r){
+    var t = {};
+    group(r).forEach(function(k){ if (k) t[k] = 0; });
+    S.res[r].forEach(function(gm){ Object.keys(gm).forEach(function(k){ if (k in t && gm[k] >= 1 && gm[k] <= 4) t[k] += POINTS[gm[k] - 1]; }); });
+    return t;
+  }
+  function gamesDone(r){ return S.res[r].filter(function(gm){ return group(r).filter(Boolean).every(function(k){ return gm[k]; }); }).length; }
+  // Standings in a round: points, then the Ali tiebreak order (S.tb[r]), then seed.
+  function ranked(r){
+    var t = totals(r), tb = S.tb[r] || [];
+    return Object.keys(t).sort(function(a, b){
+      if (t[b] !== t[a]) return t[b] - t[a];
+      var ia = tb.indexOf(a), ib = tb.indexOf(b);
+      if (ia !== ib) return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+      return seedOf(a) - seedOf(b);
+    });
+  }
+  // A tie that matters (round 1: across the 2nd/3rd cut; final: any tie in places 1-4), not yet settled by Ali.
+  function openTie(r){
+    if (gamesDone(r) < 3) return null;
+    var t = totals(r), rk = ranked(r), tb = S.tb[r] || [];
+    var cuts = r === 0 ? [1] : [0, 1, 2];
+    for (var c = 0; c < cuts.length; c++) {
+      var i = cuts[c], a = rk[i], b = rk[i + 1];
+      if (a && b && t[a] === t[b] && (tb.indexOf(a) < 0 || tb.indexOf(b) < 0)) {
+        return rk.filter(function(k){ return t[k] === t[a]; });
+      }
+    }
+    return null;
+  }
+  function advancers(r){
+    if (S.seeds.slice(2).some(function(k){ return !k; })) return null;
+    if (gamesDone(r) < 3 || openTie(r)) return null;
+    return ranked(r).slice(0, 2);
+  }
+  function finalPlaces(){
+    var out = [null, null, null, null, null, null];
+    if (gamesDone(1) === 3 && !openTie(1) && advancers(0)) ranked(1).forEach(function(k, i){ out[i] = k; });
+    if (advancers(0)) ranked(0).slice(2).forEach(function(k, i){ out[4 + i] = k; });
+    return out;
+  }
+
+  // ---------- TV / public view ----------
+  function placeLabel(p){ return p ? ['1st', '2nd', '3rd', '4th'][p - 1] : '–'; }
+  function roundCard(r){
+    var g = group(r), bank = bankGames(r), t = totals(r), rk = ranked(r), adv = r === 0 ? advancers(0) : null;
+    var done = gamesDone(r), tie = openTie(r);
+    var title = r === 0 ? 'Round 1' : 'Final';
+    var bye = [S.seeds[0], S.seeds[1]].filter(Boolean).map(short).map(esc).join(' and ');
+    var sub = r === 0 ? 'Top 2 from this round advance to the final' + (bye ? ' with ' + bye : '')
+                      : (bye ? bye + ' (byes)' : 'Seeds 1–2') + ' + top 2 from Round 1';
+    var h = '<div class="card"><h2>' + title + ' · ' + (hasBank(r) ? 'Bank ' + (S.banks[r] + 1) : 'Bank: players’ pick') + '</h2><div class="sub">' + sub + '</div>';
+    h += '<table><tr><th class="name">Player</th>' + bank.map(function(m, i){ return '<th>G' + (i + 1) + (m ? '<br>' + esc(m) : '') + '</th>'; }).join('') + '<th>Pts</th></tr>';
+    // Rodney 2026-12-12: list players in play order (game 1's order), not by points/winners.
+    var rows = gameOrder(r, 0) && g.every(Boolean) ? gameOrder(r, 0) : g.filter(Boolean);
+    if (!g.filter(Boolean).length) rows = [];
+    rows.forEach(function(k){
+      var cls = adv ? (adv.indexOf(k) >= 0 ? 'adv' : 'out') : '';
+      h += '<tr class="' + cls + '"><td class="name"><small>#' + seedOf(k) + '</small>' + esc(short(k)) + '</td>' +
+        S.res[r].map(function(gm){ var p = gm[k]; return '<td><span class="place p' + (p === 1 ? 1 : p === 4 ? 0 : '') + '">' + (p ? POINTS[p - 1] : '–') + '</span></td>'; }).join('') +
+        '<td class="tot">' + (t[k] || 0) + '</td></tr>';
+    });
+    if (!rows.length) h += '<tr><td class="name" colspan="5" style="color:var(--dim)">' + (r === 0 ? 'Seeds not set yet' : 'Waiting for Round 1') + '</td></tr>';
+    h += '</table>';
+    // play order for each game
+    if (g.every(Boolean)) {
+      h += '<div class="order">' + bank.map(function(m, gi){
+        if (!gameOrder(r, gi)) return '<div>G' + (gi + 1) + (m ? ' ' + esc(m) : '') + ': <b>order TBD</b></div>';
+        return '<div>G' + (gi + 1) + (m ? ' ' + esc(m) : '') + ': ' + gameOrder(r, gi).map(function(k, i){ return '<span class="ord">' + (i + 1) + '</span><b>' + esc(short(k)) + '</b>'; }).join(' ') + '</div>';
+      }).join('') + '</div>';
+    }
+    // Rodney 2026-12-12: before the final bank is picked, show the banks still available (not Round 1's) so the top seed can choose.
+    if (r === 1 && !hasBank(1)) {
+      h += '<div class="order"><div style="color:var(--gold);font-size:clamp(14px,2.1vh,26px)">' + (S.seeds[0] ? esc(short(S.seeds[0])) + ' picks the bank' : 'Top seed picks the bank') + (hasBank(0) ? ' · Bank ' + (S.banks[0] + 1) + ' was used in Round 1, so it can’t be picked' : '') + ':</div>' +
+        BANKS.map(function(bk, i){ return S.banks[0] === i ? '' : '<div>Bank ' + (i + 1) + ': <b>' + bk.map(esc).join(' · ') + '</b></div>'; }).join('') + '</div>';
+    }
+    // Settled Ali tiebreaks (e.g. 5th/6th in Round 1): show who won (Rodney 2026-12-12).
+    if (!tie && (S.tb[r] || []).length >= 2) h += '<div class="note">Ali tiebreak: ' + S.tb[r].map(short).map(esc).join(' beat ') + (r === 0 ? ' (5th/6th)' : '') + '</div>';
+    if (tie) h += '<div class="note">Tie: ' + tie.map(short).map(esc).join(' vs ') + ' → one game of Ali</div>';
+    return h + '</div>';
+  }
+  function renderView(){
+    var fp = finalPlaces();
+    var h = '<div class="top"><div><div class="brand">X-GOLF PINGOLF · SAT DEC 12</div><h1>Playoffs</h1></div>' +
+      '<div class="qrc"><div class="pts">Each game: 1st 4 pts · 2nd 2 · 3rd 1 · 4th 0<br>Tie for a spot: one game of Ali</div></div></div>';
+    h += '<div class="grid">' + roundCard(0) + roundCard(1);
+    // Rodney 2026-12-12: no winners/final standings on the TV, just the seeds.
+    // Rodney 2026-12-12: prize money on this screen. Same math as pot/ (paid minus $1 IFPA per player, 50/25/15/10, leftovers to 1st).
+    var pot = Math.max(0, PAY.paid - PAY.n), pays = [50, 25, 15, 10].map(function(p){ return Math.floor(pot * p / 100); });
+    pays[0] += pot - pays.reduce(function(a, b){ return a + b; }, 0);
+    h += '<div class="card fin"><h2>Prize money · $' + pot + '</h2><div class="prizes">' +
+      pays.map(function(v, i){ return '<div' + (fp[i] && i === 0 ? ' class="champ"' : '') + '><span>' + ['1st', '2nd', '3rd', '4th'][i] + '</span><b>$' + v + '</b>' + (fp[i] ? '<em>' + esc(nm(fp[i])) + '</em>' : '') + '</div>'; }).join('') + '</div>';
+    h += '<h2 style="margin-top:2.4vh">Seeds</h2><div class="sub">Top 2 have a bye</div>';
+    h += '<div class="seedlist">' + S.seeds.map(function(k, i){ return '<div>Seed ' + (i + 1) + ': <b>' + (k ? esc(nm(k)) : '–') + '</b>' + (i < 2 ? ' (bye)' : '') + '</div>'; }).join('') + '</div></div>';
+    h += '</div>';
+    document.getElementById('view').innerHTML = h;
+    try { var q = qrcode(0, 'M'); q.addData('https://playpingolf.com/playoffs/dec12/'); q.make(); document.getElementById('qrImg').src = q.createDataURL(8, 0); } catch(e){}
+  }
+
+  // ---------- organizer editor ----------
+  function save(){
+    var st = document.getElementById('st');
+    if (!pin) { st.textContent = 'Enter your PIN first.'; st.className = 'status err'; return; }
+    var batch = db.batch(), u = db.collection('locUnlock').doc();
+    batch.set(u, {loc: LOC, pin: pin, at: FV.serverTimestamp()});
+    batch.set(ref, {state: JSON.stringify(S), updatedAt: Date.now(), unlockId: u.id});
+    st.textContent = 'Saving…'; st.className = 'status';
+    batch.commit().then(function(){ st.textContent = 'Saved ✓ (TV updates live)'; st.className = 'status ok'; })
+      .catch(function(e){ st.textContent = 'Not saved: PIN rejected or no connection (' + (e.code || e.message) + ')'; st.className = 'status err'; });
+  }
+  function renderEditor(){
+    var keys = Object.keys(names).sort(function(a, b){ return nm(a).localeCompare(nm(b)); });
+    var h = '<h3>Playoffs editor</h3><div class="muted">Changes show on the TV page (<a href="/playoffs/dec12/" target="_blank">playpingolf.com/playoffs/dec12</a>) as soon as you save.</div>';
+    h += '<div class="card"><label>X-Golf or master PIN</label><div class="row"><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" value="' + (pin ? '••••' : '') + '"><button id="pinBtn">Use PIN</button></div><div id="st" class="status"></div></div>';
+    h += '<div class="card"><h3>Seeds</h3><div class="muted">From the final leaderboard (ties broken by one game of Ali). Seeds 1–2 get byes.</div><div class="seeds">';
+    for (var i = 0; i < 6; i++) {
+      h += '<div><label>Seed ' + (i + 1) + (i < 2 ? ' (bye)' : '') + '</label><select data-seed="' + i + '"><option value="">– pick –</option>' +
+        keys.map(function(k){ return '<option value="' + esc(k) + '"' + (S.seeds[i] === k ? ' selected' : '') + '>' + esc(nm(k)) + '</option>'; }).join('') + '</select></div>';
+    }
+    h += '</div></div>';
+    [0, 1].forEach(function(r){
+      var g = group(r), bank = bankGames(r);
+      h += '<div class="card"><h3>' + (r === 0 ? 'Round 1 (seeds 3–6)' : 'Final') + '</h3><label>Bank the players picked</label><div class="row">' +
+        BANKS.map(function(b, bi){ return '<button data-bank="' + r + ':' + bi + '" class="' + (S.banks[r] === bi ? 'on' : '') + '">Bank ' + (bi + 1) + '</button>'; }).join('') + '</div>';
+      if (!g.every(Boolean)) { h += '<div class="muted" style="margin-top:8px">' + (r === 0 ? 'Pick seeds 3–6 first.' : 'Finish Round 1 (and any Ali tiebreak) first.') + '</div></div>'; return; }
+      bank.forEach(function(m, gi){
+        var go = gameOrder(r, gi), part = (S.ord[r][gi] || []).filter(function(k){ return g.indexOf(k) >= 0; });
+        h += '<div class="game"><b>Game ' + (gi + 1) + (m ? ': ' + esc(m) : '') + '</b> <span class="muted">play order: ' + (go ? go.map(function(k, i){ return (i + 1) + '. ' + esc(short(k)); }).join('  ') : 'TBD') + '</span>';
+        h += '<div class="row"><span class="muted">Set play order (tap 1st to 4th):</span>' + g.map(function(k){ var i = part.indexOf(k);
+          return '<button data-ord="' + r + ':' + gi + ':' + esc(k) + '" class="' + (i >= 0 ? 'on' : '') + '">' + (i >= 0 ? (i + 1) + '. ' : '') + esc(short(k)) + '</button>'; }).join('') +
+          (part.length ? '<button data-ordclear="' + r + ':' + gi + '">Clear order</button>' : '') + '</div>';
+        (go || g).forEach(function(k){
+          h += '<div class="row"><span class="nm">' + esc(nm(k)) + '</span>' + [1, 2, 3, 4].map(function(p){
+            return '<button data-res="' + r + ':' + gi + ':' + esc(k) + ':' + p + '" class="' + (S.res[r][gi][k] === p ? 'on' : '') + '">' + placeLabel(p) + '</button>';
+          }).join('') + '</div>';
+        });
+        h += '</div>';
+      });
+      var tie = openTie(r);
+      if (tie) {
+        h += '<div class="game"><b style="color:var(--gold)">Tie → one game of Ali.</b> <span class="muted">Tap players in the order they finished on Ali:</span><div class="row">' +
+          tie.map(function(k){ return '<button data-tb="' + r + ':' + esc(k) + '">' + esc(nm(k)) + '</button>'; }).join('') + '</div></div>';
+      }
+      if ((S.tb[r] || []).length) h += '<div class="row"><span class="muted">Ali tiebreak order: ' + S.tb[r].map(nm).map(esc).join(' > ') + '</span><button data-tbclear="' + r + '">Clear</button></div>';
+      h += '</div>';
+    });
+    h += '<div class="card"><div class="row"><button class="pri" id="saveBtn">Save</button><button id="resetBtn">Clear all results (keep seeds)</button></div></div>';
+    var ed = document.getElementById('editor');
+    ed.innerHTML = h;
+  }
+  document.getElementById('editor').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'pinBtn') { var v = document.getElementById('pin').value.trim(); if (/^\d{4,8}$/.test(v)) { pin = v; try { sessionStorage.setItem('pingolf_playoff_pin', v); } catch(x){} save(); } return; }
+    if (b.id === 'saveBtn') { save(); return; }
+    if (b.id === 'resetBtn') { S.res = [[{}, {}, {}], [{}, {}, {}]]; S.tb = [[], []]; renderAll(); save(); return; }
+    if (b.dataset.bank) { var p = b.dataset.bank.split(':'); S.banks[+p[0]] = S.banks[+p[0]] === +p[1] ? null : +p[1]; renderAll(); save(); return; }
+    if (b.dataset.res) {
+      var q = b.dataset.res.split(':'), r = +q[0], gi = +q[1], pl = +q[q.length - 1], k = q.slice(2, -1).join(':');
+      var gm = S.res[r][gi];
+      Object.keys(gm).forEach(function(o){ if (o !== k && gm[o] === pl) delete gm[o]; }); // one player per place
+      if (gm[k] === pl) delete gm[k]; else gm[k] = pl;
+      if (r === 0) { S.res[1] = [{}, {}, {}]; S.tb[1] = []; S.ord[1] = [[], [], []]; } // round 1 changed: final group may change
+      renderAll(); save(); return;
+    }
+    if (b.dataset.tb) { var t = b.dataset.tb.split(':'), rr = +t[0], kk = t.slice(1).join(':'); if (S.tb[rr].indexOf(kk) < 0) S.tb[rr].push(kk); renderAll(); save(); return; }
+    if (b.dataset.ord) { var o = b.dataset.ord.split(':'), or = +o[0], og = +o[1], ok = o.slice(2).join(':'), L = S.ord[or][og] = (S.ord[or][og] || []).filter(function(k){ return group(or).indexOf(k) >= 0; });
+      var ix = L.indexOf(ok); if (ix >= 0) L.splice(ix); else if (L.length < 4) L.push(ok); renderAll(); save(); return; }
+    if (b.dataset.ordclear) { var oc = b.dataset.ordclear.split(':'); S.ord[+oc[0]][+oc[1]] = []; renderAll(); save(); return; }
+    if (b.dataset.tbclear) { S.tb[+b.dataset.tbclear] = []; renderAll(); save(); return; }
+  });
+  document.getElementById('editor').addEventListener('change', function(e){
+    var s = e.target.closest('select[data-seed]'); if (!s) return;
+    var i = +s.dataset.seed, v = s.value;
+    S.seeds = S.seeds.map(function(k, j){ return j !== i && k === v ? '' : k; });
+    S.seeds[i] = v;
+    S.res = [[{}, {}, {}], [{}, {}, {}]]; S.tb = [[], []]; S.ord = [[[], [], []], [[], [], []]];
+    renderAll(); save();
+  });
+
+  var PAY = {paid: 0, n: 0};
+  function renderAll(){ renderView(); if (EDIT) renderEditor(); }
+  if (EDIT) { document.getElementById('editor').hidden = false; try { pin = sessionStorage.getItem('pingolf_playoff_pin'); } catch(e){} }
+  else document.body.classList.add('tv');
+  db.collection('checkins').where('eventId', '==', EVENT_ID).onSnapshot(function(snap){
+    names = {}; PAY = {paid: 0, n: 0};
+    snap.docs.forEach(function(d){ var c = d.data(); if (!c.void && c.key) { names[c.key] = c.name || c.key; PAY.paid += Number(c.paid) || 0; PAY.n++; } });
+    renderAll();
+  });
+  var first = true;
+  ref.onSnapshot(function(d){
+    // In the editor keep local edits; only load from the server the first time.
+    if (d.exists && (!EDIT || first)) { try { var x = JSON.parse(d.data().state); S = Object.assign(blank(), x); } catch(e){} }
+    first = false;
+    renderAll();
+  });
+  renderAll();
+  if (!EDIT) setTimeout(function(){ if (navigator.onLine) location.reload(); }, 3 * 3600 * 1000);
+})();
+</script>
+</body></html>

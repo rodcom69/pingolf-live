@@ -22,8 +22,34 @@ function doPost(e) {
   return ContentService.createTextOutput(JSON.stringify({ok: true})).setMimeType(ContentService.MimeType.JSON);
 }
 
-function doGet() {
+function doGet(e) {
+  var mp = e && e.parameter && e.parameter.mp;
+  if (mp) return matchplay(String(mp));
   return ContentService.createTextOutput('Pingolf PIN helper is running.');
+}
+
+// Playoffs app (playoffs/index.html) "Import from Match Play": Match Play's API only answers browsers on its
+// own site, so the page asks here. Public data only: tournament name + player names in standings order.
+function matchplay(id) {
+  var out;
+  if (!/^\d{1,9}$/.test(id)) out = {error: 'bad id'};
+  else {
+    try {
+      var api = 'https://app.matchplay.events/api/tournaments/' + id;
+      var t = JSON.parse(UrlFetchApp.fetch(api + '?includePlayers=true', {muteHttpExceptions: true}).getContentText()).data || {};
+      var st = JSON.parse(UrlFetchApp.fetch(api + '/standings', {muteHttpExceptions: true}).getContentText());
+      var names = {};
+      (t.players || []).forEach(function(p){ names[p.playerId] = p.name; });
+      var list = (Array.isArray(st) ? st : (st.data || [])).slice()
+        .sort(function(a, b){ return (a.position || 999) - (b.position || 999); })
+        .map(function(s){ return names[s.playerId]; }).filter(Boolean);
+      if (!list.length) list = (t.players || []).map(function(p){ return p.name; });
+      out = {name: t.name || '', status: t.status || '', players: list};
+    } catch (err) {
+      out = {error: String(err)};
+    }
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
 function handle(email) {

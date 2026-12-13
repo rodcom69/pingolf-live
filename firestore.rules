@@ -329,6 +329,26 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // General playoff app (Rodney 2026-12-13, playoffs/index.html): one doc per playoff, the whole state as JSON.
+    // Anyone can read (TV boards). Created/changed by that playoff's location (its PIN or the master PIN) or the
+    // organizer. A location can't move a playoff to another location. Never deleted from a page.
+    function bracketShape(d) {
+      return d.keys().hasOnly(['state', 'title', 'loc', 'updatedAt', 'unlockId'])
+        && d.state is string && d.state.size() <= 200000
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 80
+        && d.loc is string && d.loc.matches('^[a-z0-9-]{1,30}$')
+        && d.updatedAt is int;
+    }
+    match /brackets/{bracketId} {
+      allow read: if true;
+      allow create: if bracketId.matches('^[a-z0-9-]{3,60}$') && bracketShape(request.resource.data)
+                    && (adminProved(request.resource.data) || locProved(request.resource.data.unlockId, request.resource.data.loc));
+      allow update: if bracketShape(request.resource.data)
+                    && (adminProved(request.resource.data)
+                        || (request.resource.data.loc == resource.data.loc && locProved(request.resource.data.unlockId, resource.data.loc)));
+      allow delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
