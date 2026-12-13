@@ -612,7 +612,7 @@
         <div class="total-note" id="totalNote"></div>
       </div>
       <div class="progress-row">
-        <span>Holes <strong class="tnum" id="playedCount">0</strong>/<span id="holeTotal">18</span> &middot; <span id="mullLeftWrap">Mulligans left <strong class="tnum" id="mullCount">2</strong></span></span>
+        <span>Holes <strong class="tnum" id="playedCount">0</strong>/<span id="holeTotal">18</span><span id="mullDot"> &middot; </span><span id="mullLeftWrap">Mulligans left <strong class="tnum" id="mullCount">2</strong></span></span>
         <button class="undo-btn" id="undoBtn" disabled>Undo</button>
       </div>
     </div>
@@ -733,7 +733,7 @@
 <!-- Firebase (compat SDK: plain script-tag API, no bundler needed) -->
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
-<script src="course.js?v=2026-12-13d"></script>
+<script src="course.js?v=2026-12-13e"></script>
 <script src="objectives.js?v=2026-11-26i"></script>
 
 <script>
@@ -1275,6 +1275,7 @@
     document.getElementById('playedCount').textContent = res.thru;
     document.getElementById('holeTotal').textContent = PICK ? res.needed : res.holeCount;
     document.getElementById('mullCount').textContent = Math.max(0, MAX_MULLIGANS - res.mulligansUsed);
+    document.getElementById('mullLeftWrap').hidden = document.getElementById('mullDot').hidden = !MAX_MULLIGANS; // no-mulligan courses (Time Machine)
     updateUndo();
 
     var totalRow = document.getElementById('totalRow');

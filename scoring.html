@@ -136,7 +136,7 @@
     </div>
   </div>
 </div>
-<script src="course.js?v=2026-12-13d"></script>
+<script src="course.js?v=2026-12-13e"></script>
 <script src="objectives.js?v=2026-11-26i"></script>
 <script>
 (function(){
@@ -167,7 +167,7 @@
     (function(f){ return f.length ? listWords(f) + (f.length > 1 ? ' are 5-ball games' : ' is a 5-ball game') + ': ball 4 = 4, ball 5 = 5, short after 5 balls = 6–8. ' : ''; })(holes.filter(function(h){ return holeBalls(h) > 3; }).map(function(h){ return h.name; })) +
     (PICK ? 'Players pick ' + k + ': play any ' + k + ' of the ' + n + ' games, once each. ' : '') +
     'Par ' + PAR + ' per hole, ' + (PAR * k) + ' total. Lowest total wins. ' +
-    'After ' + (PICK ? 'your ' + k + ' games' : 'all ' + n + ' holes') + ' you get ' + mulliganWord(MAX_MULLIGANS) + (MAX_MULLIGANS > 1 ? ' on different games' : '') + '; a mulligan replaces that hole only if it\'s better.';
+    (MAX_MULLIGANS ? 'After ' + (PICK ? 'your ' + k + ' games' : 'all ' + n + ' holes') + ' you get ' + mulliganWord(MAX_MULLIGANS) + (MAX_MULLIGANS > 1 ? ' on different games' : '') + '; a mulligan replaces that hole only if it\'s better.' : 'No mulligans: your first score on each hole stands.');
   document.getElementById('legend').textContent = TIEBREAK_TEXT + ' Enter scores at playpingolf.com.';
 
   document.getElementById('rows').innerHTML = holes.map(function(h){
