@@ -49,17 +49,17 @@ var COURSES = {
     brand: 'PINCROSSING PINGOLF', place: 'Limerick, PA', mulligans: 1,
     listed: true, // in everyone's course dropdown even though its event is a test (link-only) event
     holes: [
-      {n:1, name:"Avengers: Infinity Quest", img:"pc-avengers", target:50000000, label:"50M"},
-      {n:2, name:"Batman 66", img:"pc-batman-66", target:100000000, label:"100M"},
-      {n:3, name:"Firepower", img:"pc-firepower", target:350000, label:"350K"},
-      {n:4, name:"Flash Gordon", img:"pc-flash-gordon", target:500000, label:"500K"},
-      {n:5, name:"Harry Potter", img:"pc-harry-potter", target:200000000, label:"200M"},
-      {n:6, name:"JAWS", img:"pc-jaws", target:150000000, label:"150M"},
-      {n:7, name:"King Kong", img:"pc-king-kong", target:75000000, label:"75M"},
-      {n:8, name:"Pulp Fiction", img:"pc-pulp-fiction", target:1500000, label:"1.5M"},
-      {n:9, name:"Scared Stiff", img:"pc-scared-stiff", target:5000000, label:"5M"},
-      {n:10, name:"Theatre of Magic", img:"pc-theatre-of-magic", target:500000000, label:"500M"},
-      {n:11, name:"Wizard!", img:"pc-wizard", target:50000, label:"50K"}
+      {n:1, name:"Avengers: Infinity Quest", img:"pc-avengers", target:50000000, label:"50M", opdb:"Gj66P-M3dxn"},
+      {n:2, name:"Batman 66", img:"pc-batman-66", target:100000000, label:"100M", opdb:"GRoz4-MjBV6"},
+      {n:3, name:"Firepower", img:"pc-firepower", target:350000, label:"350K", opdb:"G5VDd-MJpqO"},
+      {n:4, name:"Flash Gordon", img:"pc-flash-gordon", target:500000, label:"500K", opdb:"G5728-MDbjD"},
+      {n:5, name:"Harry Potter", img:"pc-harry-potter", target:200000000, label:"200M", opdb:"GWyBj-MdEbK-A9dEy"},
+      {n:6, name:"JAWS", img:"pc-jaws", target:150000000, label:"150M", opdb:"GLWll-MXr4N"},
+      {n:7, name:"King Kong", img:"pc-king-kong", target:75000000, label:"75M", opdb:"GEL0V-MBRyb"},
+      {n:8, name:"Pulp Fiction", img:"pc-pulp-fiction", target:1500000, label:"1.5M", opdb:"GoEkx-MdEzN-ARJQz"},
+      {n:9, name:"Scared Stiff", img:"pc-scared-stiff", target:5000000, label:"5M", opdb:"G4xbP-Mp45Y"},
+      {n:10, name:"Theatre of Magic", img:"pc-theatre-of-magic", target:500000000, label:"500M", opdb:"G5BLE-MQ75Y"},
+      {n:11, name:"Wizard!", img:"pc-wizard", target:50000, label:"50K", opdb:"G4l8K-MJwXy"}
     ]
   },
   // Rodney's basement: 5 machines, a home course (link-only test event, "Rodney C." under Home courses).
@@ -87,14 +87,14 @@ var COURSES = {
     brand: "MICHAEL'S HOUSE PINGOLF", place: "Michael's House", mulligans: 1,
     group: 'home', menuName: "Michael's House",
     holes: [
-      {n:1, name:"Foo Fighters Pro", img:"foo-fighters-pro", target:75000000, label:"75M"},
-      {n:2, name:"The Getaway: High Speed II", img:"getaway-hs2", target:30000000, label:"30M"},
-      {n:3, name:"Monster Bash SE (remake)", img:"monster-bash-se", target:20000000, label:"20M"},
-      {n:4, name:"JAWS Premium", img:"pc-jaws", target:75000000, label:"75M"},
-      {n:5, name:"Bobby Orr Power Play", img:"bobby-orr-power-play", target:80000, label:"80K"},
-      {n:6, name:"Stars", img:"stars", target:80000, label:"80K"},
-      {n:7, name:"Whirlwind", img:"whirlwind", target:1700000, label:"1.7M"},
-      {n:8, name:"Fish Tales", img:"fish-tales", target:25000000, label:"25M"}
+      {n:1, name:"Foo Fighters Pro", img:"foo-fighters-pro", target:75000000, label:"75M", opdb:"GpeoL-MyNPq"},
+      {n:2, name:"The Getaway: High Speed II", img:"getaway-hs2", target:30000000, label:"30M", opdb:"Grx8Y-MKNe9"},
+      {n:3, name:"Monster Bash SE (remake)", img:"monster-bash-se", target:20000000, label:"20M", opdb:"Gr3EW-MXryE"},
+      {n:4, name:"JAWS Premium", img:"pc-jaws", target:75000000, label:"75M", opdb:"GLWll-M1r8O-ARnV7"},
+      {n:5, name:"Bobby Orr Power Play", img:"bobby-orr-power-play", target:80000, label:"80K", opdb:"G4en0-MJ5vB"},
+      {n:6, name:"Stars", img:"stars", target:80000, label:"80K", opdb:"GrXEW-MDEwr"},
+      {n:7, name:"Whirlwind", img:"whirlwind", target:1700000, label:"1.7M", opdb:"GrE7e-MQ9N1"},
+      {n:8, name:"Fish Tales", img:"fish-tales", target:25000000, label:"25M", opdb:"G5Wxd-MLxl3"}
     ]
   }
 };
@@ -112,49 +112,49 @@ COURSES['manor-2026'] = {
   logo: 'img/manor-logo.jpg', // shown in the header instead of the brand text (The Manor Pinball logo, from Rodney)
   holes: [
     // Garage
-    {n:1, name:"Attack From Mars (Remake)", img:"attack-from-mars", target:2000000000, label:"2B"},
-    {n:2, name:"Eight Ball Deluxe (LE)", img:"eight-ball-deluxe", target:500000, label:"500K"},
-    {n:3, name:"Evel Knievel", img:"evel-knievel", target:150000, label:"150K"},
-    {n:4, name:"Flash Gordon", img:"pc-flash-gordon", target:500000, label:"500K"},
-    {n:5, name:"King Kong: Myth of Terror Island (Pro)", img:"pc-king-kong", target:75000000, label:"75M"},
-    {n:6, name:"Mystic", img:"mystic", target:200000, label:"200K"},
-    {n:7, name:"Space Shuttle", img:"space-shuttle", target:500000, label:"500K"},
-    {n:8, name:"Star Trek (Pro)", img:"star-trek-pro", target:100000000, label:"100M"},
-    {n:9, name:"The Getaway: High Speed II", img:"getaway-hs2", target:30000000, label:"30M"},
-    {n:10, name:"The Shadow", img:"the-shadow", target:300000000, label:"300M"},
+    {n:1, name:"Attack From Mars (Remake)", img:"attack-from-mars", target:2000000000, label:"2B", opdb:"G4do5-MkPnV"},
+    {n:2, name:"Eight Ball Deluxe (LE)", img:"eight-ball-deluxe", target:500000, label:"500K", opdb:"G5KXk-MLqNz"},
+    {n:3, name:"Evel Knievel", img:"evel-knievel", target:150000, label:"150K", opdb:"G59wx-MLnZ3"},
+    {n:4, name:"Flash Gordon", img:"pc-flash-gordon", target:500000, label:"500K", opdb:"G5728-MDbjD"},
+    {n:5, name:"King Kong: Myth of Terror Island (Pro)", img:"pc-king-kong", target:75000000, label:"75M", opdb:"GEL0V-MBRyb"},
+    {n:6, name:"Mystic", img:"mystic", target:200000, label:"200K", opdb:"G5Bnl-MLnw6"},
+    {n:7, name:"Space Shuttle", img:"space-shuttle", target:500000, label:"500K", opdb:"G4q3L-MKN50"},
+    {n:8, name:"Star Trek (Pro)", img:"star-trek-pro", target:100000000, label:"100M", opdb:"Gryw4-MwNky"},
+    {n:9, name:"The Getaway: High Speed II", img:"getaway-hs2", target:30000000, label:"30M", opdb:"Grx8Y-MKNe9"},
+    {n:10, name:"The Shadow", img:"the-shadow", target:300000000, label:"300M", opdb:"G4jPX-M85YZ"},
     // Breezeway
-    {n:11, name:"Deadpool (Pro)", img:"deadpool-pro", target:75000000, label:"75M"},
-    {n:12, name:"Iron Maiden: Legacy of the Beast", img:"iron-maiden-lotb", target:100000000, label:"100M"},
-    {n:13, name:"Metallica Remastered (Premium)", img:"metallica-remastered", target:30000000, label:"30M"},
-    {n:14, name:"Paragon", img:"paragon", target:150000, label:"150K"},
-    {n:15, name:"Solar City", img:"solar-city", target:75000, label:"75K"},
-    {n:16, name:"The Sopranos", img:"sopranos", target:50000000, label:"50M"},
-    {n:17, name:"Supersonic", img:"supersonic", target:150000, label:"150K"},
-    {n:18, name:"Torch", img:"torch", target:200000, label:"200K"},
-    {n:19, name:"The Walking Dead (Pro)", img:"walking-dead-2014", target:75000000, label:"75M"},
-    {n:20, name:"World Cup Soccer", img:"world-cup-soccer", target:1000000000, label:"1B"},
+    {n:11, name:"Deadpool (Pro)", img:"deadpool-pro", target:75000000, label:"75M", opdb:"G6lnq-Mq1kv"},
+    {n:12, name:"Iron Maiden: Legacy of the Beast", img:"iron-maiden-lotb", target:100000000, label:"100M", opdb:"G4dOQ-MyNbb"},
+    {n:13, name:"Metallica Remastered (Premium)", img:"metallica-remastered", target:30000000, label:"30M", opdb:"GO0q3-MOEy8-ARol7"},
+    {n:14, name:"Paragon", img:"paragon", target:150000, label:"150K", opdb:"GrXy3-ML0Ey"},
+    {n:15, name:"Solar City", img:"solar-city", target:75000, label:"75K", opdb:"GrEZ5-MJ9y3"},
+    {n:16, name:"The Sopranos", img:"sopranos", target:50000000, label:"50M", opdb:"G5WoB-MDyNZ"},
+    {n:17, name:"Supersonic", img:"supersonic", target:150000, label:"150K", opdb:"GRLXd-ME07p"},
+    {n:18, name:"Torch", img:"torch", target:200000, label:"200K", opdb:"G4JbV-M5Rqn"},
+    {n:19, name:"The Walking Dead (Pro)", img:"walking-dead-2014", target:75000000, label:"75M", opdb:"G5nz5-M3d38"},
+    {n:20, name:"World Cup Soccer", img:"world-cup-soccer", target:1000000000, label:"1B", opdb:"G42E2-MQP9e"},
     // Back Room
-    {n:21, name:"Black Jack", img:"black-jack", target:150000, label:"150K"},
-    {n:22, name:"Dracula", img:"dracula-stern", target:300000, label:"300K"},
-    {n:23, name:"Eight Ball", img:"eight-ball", target:150000, label:"150K"},
-    {n:24, name:"Firepower", img:"pc-firepower", target:350000, label:"350K"},
-    {n:25, name:"Fish Tales", img:"fish-tales", target:25000000, label:"25M"},
-    {n:26, name:"Godzilla (70th Anniversary)", img:"godzilla-70th", target:400000000, label:"400M"},
-    {n:27, name:"JAWS (Pro)", img:"pc-jaws", target:75000000, label:"75M"},
-    {n:28, name:"Junk Yard", img:"junk-yard", target:40000000, label:"40M"},
-    {n:29, name:"Stars", img:"stars", target:80000, label:"80K"},
-    {n:30, name:"Stranger Things (Premium)", img:"stranger-things-premium", target:150000000, label:"150M"},
-    {n:31, name:"Strikes and Spares", img:"strikes-and-spares", target:300000, label:"300K"},
+    {n:21, name:"Black Jack", img:"black-jack", target:150000, label:"150K", opdb:"G5nbD-MDyXb"},
+    {n:22, name:"Dracula", img:"dracula-stern", target:300000, label:"300K", opdb:"G4Zl2-Ml90d"},
+    {n:23, name:"Eight Ball", img:"eight-ball", target:150000, label:"150K", opdb:"GrN7J-MJ78q"},
+    {n:24, name:"Firepower", img:"pc-firepower", target:350000, label:"350K", opdb:"G5VDd-MJpqO"},
+    {n:25, name:"Fish Tales", img:"fish-tales", target:25000000, label:"25M", opdb:"G5Wxd-MLxl3"},
+    {n:26, name:"Godzilla (70th Anniversary)", img:"godzilla-70th", target:400000000, label:"400M", opdb:"GweeP-Ml9pZ-AOvNL"},
+    {n:27, name:"JAWS (Pro)", img:"pc-jaws", target:75000000, label:"75M", opdb:"GLWll-MXr4N"},
+    {n:28, name:"Junk Yard", img:"junk-yard", target:40000000, label:"40M", opdb:"GRLlj-MQZN8"},
+    {n:29, name:"Stars", img:"stars", target:80000, label:"80K", opdb:"GrXEW-MDEwr"},
+    {n:30, name:"Stranger Things (Premium)", img:"stranger-things-premium", target:150000000, label:"150M", opdb:"Gzy89-M0oPy-A1zrL"},
+    {n:31, name:"Strikes and Spares", img:"strikes-and-spares", target:300000, label:"300K", opdb:"GrleW-MYeod"},
     // Lodge
-    {n:32, name:"Flight 2000", img:"flight-2000", target:250000, label:"250K"},
-    {n:33, name:"Foo Fighters (Pro)", img:"foo-fighters-pro", target:75000000, label:"75M"},
-    {n:34, name:"Harlem Globetrotters On Tour", img:"harlem-globetrotters", target:300000, label:"300K"},
-    {n:35, name:"Jurassic Park (Premium)", img:"jurassic-park-premium", target:200000000, label:"200M"},
-    {n:36, name:"Pulp Fiction (SE)", img:"pc-pulp-fiction", target:1500000, label:"1.5M"},
-    {n:37, name:"Super Orbit", img:"super-orbit", target:500000, label:"500K"},
-    {n:38, name:"White Water", img:"white-water", target:75000000, label:"75M"},
+    {n:32, name:"Flight 2000", img:"flight-2000", target:250000, label:"250K", opdb:"G48kY-MDxRV"},
+    {n:33, name:"Foo Fighters (Pro)", img:"foo-fighters-pro", target:75000000, label:"75M", opdb:"GpeoL-MyNPq"},
+    {n:34, name:"Harlem Globetrotters On Tour", img:"harlem-globetrotters", target:300000, label:"300K", opdb:"GRnwQ-M9R5d"},
+    {n:35, name:"Jurassic Park (Premium)", img:"jurassic-park-premium", target:200000000, label:"200M", opdb:"GK17D-MKNKd-A15Yn"},
+    {n:36, name:"Pulp Fiction (SE)", img:"pc-pulp-fiction", target:1500000, label:"1.5M", opdb:"GoEkx-MdEzN-ARJQz"},
+    {n:37, name:"Super Orbit", img:"super-orbit", target:500000, label:"500K", opdb:"G4EPE-ML14r"},
+    {n:38, name:"White Water", img:"white-water", target:75000000, label:"75M", opdb:"GRQKz-MyNXz"},
     // Horror Room
-    {n:39, name:"Elvira's House of Horrors (Premium)", img:"elvira-hoh", target:75000000, label:"75M"}
+    {n:39, name:"Elvira's House of Horrors (Premium)", img:"elvira-hoh", target:75000000, label:"75M", opdb:"GZVOd-MwNxZ-AOLoy"}
   ]
 };
 // Chad's: Chad's home course, all 14 machines from Match Play tournament 284697 arenas (Wednesday Night Pinball
@@ -168,20 +168,20 @@ COURSES['chad-2026'] = {
   group: 'home', menuName: "Chad's House",
   logo: 'img/chad-logo.jpg', // First State Flippers / Delaware Pinball logo, from Rodney
   holes: [
-    {n:1, name:"Attack from Mars", img:"attack-from-mars-1995", target:3000000000, label:"3B"},
-    {n:2, name:"Dirty Harry", img:"dirty-harry", target:300000000, label:"300M"},
-    {n:3, name:"Dungeons & Dragons: The Tyrant's Eye (Premium)", img:"dnd-tyrants-eye", target:75000000, label:"75M"},
-    {n:4, name:"Eight Ball", img:"eight-ball", target:150000, label:"150K"},
-    {n:5, name:"Godzilla (Premium)", img:"godzilla-premium", target:400000000, label:"400M"},
-    {n:6, name:"Grand Lizard", img:"grand-lizard", target:2000000, label:"2M"},
-    {n:7, name:"Grand Prix", img:"grand-prix", target:120000, label:"120K", balls:5},
-    {n:8, name:"Harlem Globetrotters", img:"harlem-globetrotters", target:300000, label:"300K"},
-    {n:9, name:"Iron Maiden (Pro)", img:"iron-maiden-lotb", target:100000000, label:"100M"},
-    {n:10, name:"JAWS (Pro)", img:"pc-jaws", target:75000000, label:"75M"},
-    {n:11, name:"Metallica", img:"metallica", target:30000000, label:"30M"},
-    {n:12, name:"Nitro Ground Shaker", img:"nitro-ground-shaker", target:300000, label:"300K"},
-    {n:13, name:"Sinbad", img:"sinbad", target:200000, label:"200K"},
-    {n:14, name:"White Water", img:"white-water", target:75000000, label:"75M"}
+    {n:1, name:"Attack from Mars", img:"attack-from-mars-1995", target:3000000000, label:"3B", opdb:"G4do5-MDlN7"},
+    {n:2, name:"Dirty Harry", img:"dirty-harry", target:300000000, label:"300M", opdb:"GrJ2Z-M61Xd"},
+    {n:3, name:"Dungeons & Dragons: The Tyrant's Eye (Premium)", img:"dnd-tyrants-eye", target:75000000, label:"75M", opdb:"GK1Ej-MePok-A9VWD"},
+    {n:4, name:"Eight Ball", img:"eight-ball", target:150000, label:"150K", opdb:"GrN7J-MJ78q"},
+    {n:5, name:"Godzilla (Premium)", img:"godzilla-premium", target:400000000, label:"400M", opdb:"GweeP-Ml9pZ-ARZoY"},
+    {n:6, name:"Grand Lizard", img:"grand-lizard", target:2000000, label:"2M", opdb:"G4XPZ-M7Zob"},
+    {n:7, name:"Grand Prix", img:"grand-prix", target:120000, label:"120K", balls:5, opdb:"G4O1L-MDW47"},
+    {n:8, name:"Harlem Globetrotters", img:"harlem-globetrotters", target:300000, label:"300K", opdb:"GRnwQ-M9R5d"},
+    {n:9, name:"Iron Maiden (Pro)", img:"iron-maiden-lotb", target:100000000, label:"100M", opdb:"G4dOQ-MyNbb"},
+    {n:10, name:"JAWS (Pro)", img:"pc-jaws", target:75000000, label:"75M", opdb:"GLWll-MXr4N"},
+    {n:11, name:"Metallica", img:"metallica", target:30000000, label:"30M", opdb:"GRBE4-MQK1Z-A9Yn1"},
+    {n:12, name:"Nitro Ground Shaker", img:"nitro-ground-shaker", target:300000, label:"300K", opdb:"GrP6q-M5Rp1"},
+    {n:13, name:"Sinbad", img:"sinbad", target:200000, label:"200K", opdb:"G4xqN-MD1Rj"},
+    {n:14, name:"White Water", img:"white-water", target:75000000, label:"75M", opdb:"GRQKz-MyNXz"}
   ]
 };
 // Zac's House: Zac's home course, 7 machines in the order Rodney listed them (2026-11-25), all 3-ball.
@@ -193,13 +193,13 @@ COURSES['zac-2026'] = {
   brand: "ZAC'S HOUSE PINGOLF", place: "Zac's House", mulligans: 1,
   group: 'home', menuName: "Zac's House",
   holes: [
-    {n:1, name:"Aladdin's Castle", img:"aladdins-castle", target:50000, label:"50K"},
-    {n:2, name:"Monte Carlo", img:"monte-carlo-1987", target:5000000, label:"5M"},
-    {n:3, name:"Led Zeppelin (Premium)", img:"led-zeppelin", target:150000000, label:"150M"},
-    {n:4, name:"Texas Chainsaw Massacre (CE)", img:"tcm-ce", target:50000000, label:"50M"},
-    {n:5, name:"JAWS Premium", img:"pc-jaws", target:75000000, label:"75M"},
-    {n:6, name:"Rush (Pro)", img:"rush-pro", target:300000000, label:"300M"},
-    {n:7, name:"Genie", img:"genie", target:200000, label:"200K"}
+    {n:1, name:"Aladdin's Castle", img:"aladdins-castle", target:50000, label:"50K", opdb:"G5oXq-MD82e"},
+    {n:2, name:"Monte Carlo", img:"monte-carlo-1987", target:5000000, label:"5M", opdb:"G578Y-MJNzE"},
+    {n:3, name:"Led Zeppelin (Premium)", img:"led-zeppelin", target:150000000, label:"150M", opdb:"Gweel-ME0pP-ARqVK"},
+    {n:4, name:"Texas Chainsaw Massacre (CE)", img:"tcm-ce", target:50000000, label:"50M", opdb:"G0lkp-MZeqp-AOdky"},
+    {n:5, name:"JAWS Premium", img:"pc-jaws", target:75000000, label:"75M", opdb:"GLWll-M1r8O-ARnV7"},
+    {n:6, name:"Rush (Pro)", img:"rush-pro", target:300000000, label:"300M", opdb:"G2Lkd-MNEdK"},
+    {n:7, name:"Genie", img:"genie", target:200000, label:"200K", opdb:"GRBKZ-ML8Oe"}
   ]
 };
 // Finance Holiday Party (Rodney 2026-12-11): Mon Dec 14 at the Pinball Gallery (81 Lancaster Ave, Malvern PA;
@@ -210,15 +210,15 @@ COURSES['gallery-finance-2026'] = {
   name: "Pinball Gallery · 9 holes",
   brand: "FINANCE HOLIDAY PINGOLF", place: "Pinball Gallery, Malvern", mulligans: 1, simple: true,
   holes: [
-    {n:1, name:"Paragon", img:"paragon", target:25000, label:"25K"},
-    {n:2, name:"Seawitch", img:"seawitch", target:60000, label:"60K"},
-    {n:3, name:"Eight Ball Deluxe", img:"eight-ball-deluxe", target:75000, label:"75K"},
-    {n:4, name:"Sorcerer", img:"sorcerer", target:400000, label:"400K"},
-    {n:5, name:"Fish Tales", img:"fish-tales", target:5000000, label:"5M"},
-    {n:6, name:"World Cup Soccer", img:"world-cup-soccer", target:150000000, label:"150M"},
-    {n:7, name:"Jurassic Park", img:"jurassic-park-premium", target:25000000, label:"25M"},
-    {n:8, name:"Godzilla", img:"godzilla-premium", target:50000000, label:"50M"},
-    {n:9, name:"JAWS", img:"pc-jaws", target:15000000, label:"15M"}
+    {n:1, name:"Paragon", img:"paragon", target:25000, label:"25K", opdb:"GrXy3-ML0Ey"},
+    {n:2, name:"Seawitch", img:"seawitch", target:60000, label:"60K", opdb:"GR6kB-MDz81"},
+    {n:3, name:"Eight Ball Deluxe", img:"eight-ball-deluxe", target:75000, label:"75K", opdb:"G5KXk-MLB9V"},
+    {n:4, name:"Sorcerer", img:"sorcerer", target:400000, label:"400K", opdb:"G4qxv-MJPyv"},
+    {n:5, name:"Fish Tales", img:"fish-tales", target:5000000, label:"5M", opdb:"G5Wxd-MLxl3"},
+    {n:6, name:"World Cup Soccer", img:"world-cup-soccer", target:150000000, label:"150M", opdb:"G42E2-MQP9e"},
+    {n:7, name:"Jurassic Park", img:"jurassic-park-premium", target:25000000, label:"25M", opdb:"GK17D-MdEqz"},
+    {n:8, name:"Godzilla", img:"godzilla-premium", target:50000000, label:"50M", opdb:"GweeP-MW95j"},
+    {n:9, name:"JAWS", img:"pc-jaws", target:15000000, label:"15M", opdb:"GLWll-MXr4N"}
   ]
 };
 // Machine rosters per location (not courses): every machine at the venue, so a course can be
