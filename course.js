@@ -472,6 +472,19 @@ COURSES['xgolf-2026-12-12'] = Object.assign({}, COURSES['xgolf-2026-12'], {
     return t ? Object.assign({}, h, {target: t[0], label: t[1]}) : h;
   })
 });
+// X-Golf Time Machine (Rodney 2026-12-13: "a fun course at xgolf, nine holes from a variety of game types").
+// 9 of the 18 X-Golf machines, one per era/type, played oldest to newest: EM, 5-ball classic, early solid state,
+// 80s, 90s DMD, sports oddball, retro remake, boutique newcomer, modern Stern. Practice Open targets (extra balls on).
+COURSES['xgolf-time-machine'] = {
+  name: 'X-Golf Time Machine · 9 machines',
+  brand: 'XGOLF PINGOLF', place: 'Chester Springs, PA',
+  collectEmail: COURSES['xgolf-2026-12'].collectEmail, mulligans: 1,
+  holes: ['Mustang', 'Joker Poker', 'Ali', 'Cyclopes', 'Medieval Madness', 'NBA Fast Break', 'Beatles', 'Dune',
+          'Black Knight: Sword of Rage'].map(function(name, i){
+    var h = COURSES['xgolf-2026-12'].holes.filter(function(x){ return x.name === name; })[0];
+    return Object.assign({}, h, {n: i + 1});
+  })
+};
 var DEFAULT_COURSE = 'xgolf-2026-12';
 // Locations: each one has its own admin login (admin.html?loc=<id>, its own PIN, set by the organizer on
 // admin.html > Location PINs). A location admin sees only events whose course belongs to that location and can
@@ -488,7 +501,7 @@ var LOCATIONS = {
   dpc:         'Delaware Pinball Collective'
 };
 var COURSE_LOCATION = {
-  'xgolf-2026-12': 'xgolf', 'xgolf-2026-12-12': 'xgolf', 'pincrossing-2026': 'pincrossing', 'pincrossing-pick7': 'pincrossing', 'basement-2026': 'basement',
+  'xgolf-2026-12': 'xgolf', 'xgolf-2026-12-12': 'xgolf', 'xgolf-time-machine': 'xgolf', 'pincrossing-2026': 'pincrossing', 'pincrossing-pick7': 'pincrossing', 'basement-2026': 'basement',
   'michael-2026': 'michael', 'michael-pro-2026': 'michael', 'manor-2026': 'manor', 'chad-2026': 'chad', 'zac-2026': 'zac', 'joe-2026': 'joe', 'dpc-2026': 'dpc'
   // demo-xgolf: no location (organizer only)
 };
