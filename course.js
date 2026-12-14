@@ -203,22 +203,21 @@ COURSES['zac-2026'] = {
   ]
 };
 // Finance Holiday Party (Rodney 2026-12-11): Mon Dec 14 at the Pinball Gallery (81 Lancaster Ave, Malvern PA;
-// lineup from Pinball Map location 6643, 81 machines). 9 holes picked for variety, oldest to newest: 1979-2024,
-// five makers (Rodney: not Labyrinth, not Grand Lizard). Very easy targets; halved on 2026-12-13 because most guests aren't pinball players (Rodney: that's enough, not easier). No PIN (EVENT_NO_PIN).
+// lineup from Pinball Map location 6643, 81 machines). Cut to 6 holes on 2026-12-14 (Rodney: 9 too many for a party;
+// Fish Tales is in the back, only 2 modern Sterns): Captain Fantastic EM, Seawitch, Earthshaker, Addams Family, JP, JAWS.
+// New targets: Capt. Fantastic 20K, Earthshaker 3M, Addams 5M (~1/3 of PAPA's 16M median). Was 9 holes 1979-2024
+// (Rodney: not Labyrinth, not Grand Lizard). Very easy targets; halved on 2026-12-13 because most guests aren't pinball players (Rodney: that's enough, not easier). No PIN (EVENT_NO_PIN).
 // simple: no email/IFPA asks anywhere (welcome step or cards). Link-only test event `finance` -> playpingolf.com/finance.
 COURSES['gallery-finance-2026'] = {
-  name: "Pinball Gallery · 9 holes",
+  name: "Pinball Gallery · 6 holes",
   brand: "FINANCE HOLIDAY PINGOLF", place: "Pinball Gallery, Malvern", mulligans: 1, simple: true,
   holes: [
-    {n:1, name:"Paragon", img:"paragon", target:25000, label:"25K", opdb:"GrXy3-ML0Ey"},
+    {n:1, name:"Captain Fantastic", img:"captain-fantastic", target:20000, label:"20K", opdb:"GRveZ-MNE38"},
     {n:2, name:"Seawitch", img:"seawitch", target:60000, label:"60K", opdb:"GR6kB-MDz81"},
-    {n:3, name:"Eight Ball Deluxe", img:"eight-ball-deluxe", target:75000, label:"75K", opdb:"G5KXk-MLB9V"},
-    {n:4, name:"Sorcerer", img:"sorcerer", target:400000, label:"400K", opdb:"G4qxv-MJPyv"},
-    {n:5, name:"Fish Tales", img:"fish-tales", target:5000000, label:"5M", opdb:"G5Wxd-MLxl3"},
-    {n:6, name:"World Cup Soccer", img:"world-cup-soccer", target:150000000, label:"150M", opdb:"G42E2-MQP9e"},
-    {n:7, name:"Jurassic Park", img:"jurassic-park-premium", target:25000000, label:"25M", opdb:"GK17D-MdEqz"},
-    {n:8, name:"Godzilla", img:"godzilla-premium", target:50000000, label:"50M", opdb:"GweeP-MW95j"},
-    {n:9, name:"JAWS", img:"pc-jaws", target:15000000, label:"15M", opdb:"GLWll-MXr4N"}
+    {n:3, name:"Earthshaker", img:"earthshaker", target:3000000, label:"3M", opdb:"GRw0r-Mp42p"},
+    {n:4, name:"The Addams Family", img:"addams-family", target:5000000, label:"5M", opdb:"G4ODR-MDXEy"},
+    {n:5, name:"Jurassic Park", img:"jurassic-park-premium", target:25000000, label:"25M", opdb:"GK17D-MdEqz"},
+    {n:6, name:"JAWS", img:"pc-jaws", target:15000000, label:"15M", opdb:"GLWll-MXr4N"}
   ]
 };
 // Machine rosters per location (not courses): every machine at the venue, so a course can be
