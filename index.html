@@ -2373,12 +2373,13 @@
       var what = ci.pick ? 'Players pick ' + ci.pick + ' of ' + n + ' machines' : n + ' machine' + (n === 1 ? '' : 's');
       var cur = CURRENT_EVENT && e.id === CURRENT_EVENT.id;
       return '<button type="button" class="ch-card' + (cur ? ' current' : '') + '" data-ev="' + esc(e.id) + '"><b>' + esc(courseLabel(e)) + '</b>' +
-        '<span>' + esc([isHomeEvent(e) ? '' : (e.location || ci.place), what].filter(Boolean).join(' \u00b7 ')) + (cur ? ' \u00b7 <em>playing now</em>' : '') + '</span></button>';
+        '<span>' + esc([ci.demo ? 'Practice only \u00b7 scores don\u2019t count' : isHomeEvent(e) ? '' : (e.location || ci.place), what].filter(Boolean).join(' \u00b7 ')) + (cur ? ' \u00b7 <em>playing now</em>' : '') + '</span></button>';
     }
     var html = '';
+    // Demo is a full card at the end of Locations (Rodney 2026-12-14: put it back on the main page).
+    venues = venues.concat(demo.slice(0, 1));
     if (venues.length) html += '<h3>Locations</h3><div class="ch-list">' + venues.map(card).join('') + '</div>';
     if (home.length) html += '<h3>Home courses</h3><div class="ch-list">' + home.map(card).join('') + '</div>';
-    if (demo.length) html += '<p class="ch-foot">Just looking? <button type="button" data-ev="' + esc(demo[0].id) + '">Try the demo course</button></p>';
     if (CURRENT_EVENT) html += '<p class="ch-foot"><button type="button" data-back="1">\u2190 Back to ' + esc(courseLabel(CURRENT_EVENT)) + '</button></p>';
     document.getElementById('chooserBody').innerHTML = html;
     document.getElementById('chooser').hidden = false;
