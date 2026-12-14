@@ -759,7 +759,7 @@
 <!-- Firebase (compat SDK: plain script-tag API, no bundler needed) -->
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
-<script src="course.js?v=2026-12-14j"></script>
+<script src="course.js?v=2026-12-14k"></script>
 <script src="objectives.js?v=2026-12-13h"></script>
 
 <script>
@@ -2094,8 +2094,8 @@
         '<td class="tv-thru-cell">' + t.thru + '</td>' + cells +
         '<td>' + (started ? '<span class="tv-total-val">' + t.total + '</span><span class="tv-topar">(' + fmtPar(t.toPar) + ')</span>' : '<span class="tv-total-val">\u2013</span>') + '</td></tr>';
     }).join('');
-    wrap.innerHTML = '<div class="tv-teams-title">TEAM RESULTS \u00b7 AVERAGE SCORE</div>' +
-      '<div class="tv-teams-note">On each hole, the team scores its players\u2019 average.</div>' +
+    wrap.innerHTML = '<div class="tv-teams-title">TEAM RESULTS \u00b7 BEST BALL</div>' +
+      '<div class="tv-teams-note">On each hole, the team counts its best player\u2019s score.</div>' +
       '<table class="tv-board"><colgroup><col class="col-rank"><col class="col-player" style="width:30%"><col class="col-thru">' +
       HOLES.map(function(){ return '<col class="col-hole">'; }).join('') + '<col class="col-total"></colgroup>' +
       '<thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table>';
@@ -2128,7 +2128,7 @@
       });
       places = places.map(function(pl, i){ return places.filter(function(x){ return x === pl; }).length > 1 ? 'T' + pl : pl; });
       renderTvTeams(ranked, places, nm);
-      html += '<h3>Team results \u00b7 average score</h3><div class="tb-note">On each hole, the team scores its players\u2019 average.</div><div class="tb-list">' + ranked.map(function(t, i){
+      html += '<h3>Team results \u00b7 best ball</h3><div class="tb-note">On each hole, the team counts its best player\u2019s score.</div><div class="tb-list">' + ranked.map(function(t, i){
         var started = t.thru > 0;
         return '<div class="lb-row"><div class="lb-top">' +
           '<div class="lb-rank">' + (started ? places[i] : '\u2013') + '</div>' +
