@@ -392,7 +392,15 @@
   .team-board .tb-ot{margin:12px 2px 0;font-size:14px;color:var(--text);}
   .team-board .tb-ot b{color:var(--gold);}
   .team-board .tb-sep{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim);margin:18px 2px -4px;}
-  body.tv-mode .team-board{display:none;}
+  body.tv-mode #teamBoard{display:none;}
+  body.tv-mode #otLeader .tb-ot{font-size:clamp(16px,2vw,28px);color:#f2eddd;margin:0 0 .6vw;}
+  /* #tvteams: the team board on a TV (AbleSign), same look as the #tv player board */
+  body.tv-mode.tv-teams #panel-board{display:none !important;}
+  body.tv-mode.tv-teams #panel-teams{display:block !important;padding-top:1.6vw;}
+  body:not(.tv-teams) #tvTeamWrap{display:none;}
+  .tv-board .tv-members{display:block;font-weight:500;font-size:clamp(11px,1.2vw,17px);color:#b8ab86;margin-top:.2vw;}
+  .tv-teams-title{font-family:"Teko",sans-serif;font-size:clamp(20px,2.6vw,38px);color:var(--gold);letter-spacing:.03em;margin:0 0 .2vw;}
+  .tv-teams-note{font-size:clamp(12px,1.3vw,18px);color:#b8ab86;margin:0 0 .6vw;}
   .lb-hint{font-size:12px;color:var(--text-dim);margin:14px 2px -6px;}
   .lb-hint:empty, body.tv-mode .lb-hint{display:none;}
   .lb-strip{display:none;margin-top:8px;gap:4px;flex-direction:column;}
@@ -691,6 +699,7 @@
 
   <section class="panel" id="panel-teams">
     <div class="team-board" id="teamBoard"></div>
+    <div id="tvTeamWrap"></div>
   </section>
 
   <section class="panel" id="panel-history">
@@ -2067,6 +2076,30 @@
     renderHistoryBoard(this.value);
   });
 
+  // #tvteams: team results as a big TV table (same styles as the #tv player board).
+  function renderTvTeams(ranked, places, nm){
+    var wrap = document.getElementById('tvTeamWrap');
+    if (!wrap || !document.body.classList.contains('tv-teams')) return;
+    var head = '<th class="th-rank"></th><th class="th-player">Team</th><th class="th-thru">Thru</th>' +
+      HOLES.map(function(h){ return '<th>' + h.n + '</th>'; }).join('') + '<th class="th-total">Total</th>';
+    var rows = ranked.map(function(t, i){
+      var started = t.thru > 0;
+      var cells = HOLES.map(function(h){
+        var a = t.byHole[h.n];
+        if (!a) return '<td class="tv-cell">&mdash;</td>';
+        return '<td class="tv-cell played ' + strokeTier(a.strokes) + '"><span class="pip">' + a.strokes + '</span></td>';
+      }).join('');
+      return '<tr><td class="tv-rank">' + (started ? places[i] : '\u2013') + '</td>' +
+        '<td class="tv-name">' + esc(t.name) + '<span class="tv-members">' + t.members.map(function(k){ return esc(nm(k)); }).join(', ') + '</span></td>' +
+        '<td class="tv-thru-cell">' + t.thru + '</td>' + cells +
+        '<td>' + (started ? '<span class="tv-total-val">' + t.total + '</span><span class="tv-topar">(' + fmtPar(t.toPar) + ')</span>' : '<span class="tv-total-val">\u2013</span>') + '</td></tr>';
+    }).join('');
+    wrap.innerHTML = '<div class="tv-teams-title">TEAM RESULTS \u00b7 BEST BALL</div>' +
+      '<div class="tv-teams-note">On each hole, the team counts its best player\u2019s score.</div>' +
+      '<table class="tv-board"><colgroup><col class="col-rank"><col class="col-player" style="width:30%"><col class="col-thru">' +
+      HOLES.map(function(){ return '<col class="col-hole">'; }).join('') + '<col class="col-total"></colgroup>' +
+      '<thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table>';
+  }
   // Team board (EVENT_TEAMS) + "most 1s and 2s" leader (EVENT_ONES_TWOS), above the player board.
   function renderTeamBoard(){
     var box = document.getElementById('teamBoard'), otBox = document.getElementById('otLeader');
@@ -2094,6 +2127,7 @@
         places.push(prev && t.thru && prev.toPar === t.toPar && prev.thru === t.thru && prev.aces === t.aces && prev.twos === t.twos ? places[i - 1] : String(i + 1));
       });
       places = places.map(function(pl, i){ return places.filter(function(x){ return x === pl; }).length > 1 ? 'T' + pl : pl; });
+      renderTvTeams(ranked, places, nm);
       html += '<h3>Team results \u00b7 best ball</h3><div class="tb-note">On each hole, the team counts its best player\u2019s score.</div><div class="tb-list">' + ranked.map(function(t, i){
         var started = t.thru > 0;
         return '<div class="lb-row"><div class="lb-top">' +
@@ -2161,6 +2195,7 @@
     document.body.classList.add('tv-mode');
     document.body.setAttribute('data-theme', 'dark');
     document.getElementById('panel-board').classList.add('active');
+    if (/tvteams/i.test(window.location.hash)) document.body.classList.add('tv-teams');
     // Sign/TV screens: if the board is taller than the screen (30-40 players),
     // page down every 10 seconds and loop back to the top. No mouse needed.
     var tvPageTimer = setInterval(function(){
