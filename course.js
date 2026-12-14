@@ -594,6 +594,38 @@ var EVENT_CHECKIN = {'xgolf-2026-12-12': {fee: 5}};
 // No-PIN events (Finance Holiday Party, Rodney 2026-12-11): sign in with first name + last initial only, no PIN.
 // Players get their own keys ('<eventId>~pat s.') so they never touch the regular players/PINs; the
 // Firestore rules let anyone save scores for these keys on this event only (firestore.rules isOpenPlayWrite).
+// Team competition (Rodney 2026-12-14, finance party): teams from Tami's email; Rodney isn't on a team
+// but stays on the individual board. Team score = BEST BALL: on each hole the team takes its best
+// member's counted strokes (mulligans included); to par over the holes anyone on the team has played.
+// Keys are the no-PIN player keys (event~first last-initial). Rename teams here when names come in.
+var EVENT_TEAMS = {'finance': [
+  {name:'Team 1', members:['finance~john b.','finance~danielle m.','finance~christina s.','finance~john g.','finance~mark b.']},
+  {name:'Team 2', members:['finance~mike s.','finance~matt c.','finance~jackie b.','finance~christine b.']},
+  {name:'Team 3', members:['finance~matt m.','finance~manny m.','finance~faith n.','finance~tami h.']},
+  {name:'Team 4', members:['finance~markus f.','finance~paul j.','finance~jodi m.','finance~carrie s.','finance~john k.']}
+]};
+// Events that show a "most 1s and 2s" prize leader on the board.
+var EVENT_ONES_TWOS = {'finance': true};
+function eventTeams(ev){ return (ev && EVENT_TEAMS[ev.id]) || null; }
+// resByKey: playerKey -> scoreRound result. Returns teams ranked, each {name, members, byHole, total, toPar, thru, aces, twos}.
+function teamBestBall(teams, resByKey){
+  var out = teams.map(function(t){
+    var byHole = {};
+    t.members.forEach(function(k){
+      var r = resByKey[k]; if (!r) return;
+      Object.keys(r.byHole).forEach(function(h){
+        var a = r.byHole[h];
+        if (!byHole[h] || a.strokes < byHole[h].strokes) byHole[h] = a;
+      });
+    });
+    var hs = Object.keys(byHole).map(function(h){ return byHole[h]; });
+    var total = hs.reduce(function(s, a){ return s + a.strokes; }, 0);
+    return {name: t.name, members: t.members, byHole: byHole, total: total, toPar: total - PAR * hs.length, thru: hs.length,
+      aces: hs.filter(function(a){ return a.strokes === 1; }).length, twos: hs.filter(function(a){ return a.strokes === 2; }).length};
+  });
+  out.sort(function(a, b){ return a.toPar - b.toPar || b.thru - a.thru || b.aces - a.aces || b.twos - a.twos || a.name.localeCompare(b.name); });
+  return out;
+}
 var EVENT_NO_PIN = {'finance': true};
 function eventNoPin(ev){ return !!(ev && EVENT_NO_PIN[ev.id]); }
 function noPinKey(eventId, name){ return eventId + '~' + playerKey(name); }
