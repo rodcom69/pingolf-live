@@ -204,7 +204,7 @@ COURSES['zac-2026'] = {
 };
 // Finance Holiday Party (Rodney 2026-12-11): Mon Dec 14 at the Pinball Gallery (81 Lancaster Ave, Malvern PA;
 // lineup from Pinball Map location 6643, 81 machines). Cut to 6 holes on 2026-12-14 (Rodney: 9 too many for a party;
-// Fish Tales is in the back, only 2 modern Sterns): Captain Fantastic EM, Taxi (replaced Seawitch: hard + beat up), Addams Family, JP, JAWS, Beetlejuice
+// Fish Tales is in the back, only 2 modern Sterns): Captain Fantastic EM, Taxi (replaced Seawitch: hard + beat up), Fish Tales (replaced Addams Family 12/14: broken), JP, JAWS, Beetlejuice
 // (Spooky; Rodney wanted a modern non-Stern). New targets: Capt. Fantastic 20K, Addams 5M (~1/3 of PAPA's 16M median),
 // Beetlejuice 10M (76 Pinside owner scores: lowest 4-6M, ~10th pct 11-13M, median ~90M), Taxi 1M (Rodney; 180 Pinside scores: lowest 1.2M, 10th pct 1.7M, median 6.2M). Was 9 holes 1979-2024
 // (Rodney: not Labyrinth, not Grand Lizard). Very easy targets; halved on 2026-12-13 because most guests aren't pinball players (Rodney: that's enough, not easier). No PIN (EVENT_NO_PIN).
@@ -215,7 +215,7 @@ COURSES['gallery-finance-2026'] = {
   holes: [
     {n:1, name:"Captain Fantastic", img:"captain-fantastic", target:20000, label:"20K", balls:5, opdb:"GRveZ-MNE38"},
     {n:2, name:"Taxi", img:"taxi", target:1000000, label:"1M", opdb:"GrN90-MJrnj"},
-    {n:3, name:"The Addams Family", img:"addams-family", target:5000000, label:"5M", opdb:"G4ODR-MDXEy"},
+    {n:3, name:"Fish Tales", img:"fish-tales", target:5000000, label:"5M", opdb:"G5Wxd-MLxl3"},
     {n:4, name:"Jurassic Park", img:"jurassic-park-premium", target:25000000, label:"25M", opdb:"GK17D-MdEqz"},
     {n:5, name:"JAWS", img:"pc-jaws", target:15000000, label:"15M", opdb:"GLWll-MXr4N"},
     {n:6, name:"Beetlejuice", img:"beetlejuice", target:10000000, label:"10M", opdb:"GqZVo-Mb5xK"}
