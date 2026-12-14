@@ -1939,7 +1939,7 @@
   function nineTotal(res, chunk){
     var n = 0, any = false;
     chunk.forEach(function(h){ var a = res.byHole[h.n]; if (a && !isHoleClosed(h.n)) { n += a.strokes; any = true; } });
-    return any ? n : '';
+    return any ? Math.round(n * 10) / 10 : '';
   }
   // Phone leaderboard: a golf-scorecard strip under each player, OUT (1-9) and IN (10-18).
   function scorecardStrip(res){
@@ -1953,7 +1953,7 @@
         var down = isHoleDown(h.n), a = res.byHole[h.n];
         if (!a) return down ? '<span class="lb-pip down" title="' + esc(t) + ': closed">\u2716</span>'
                             : '<span class="lb-pip empty" title="' + esc(t) + '">' + h.n + '</span>';
-        var tier = strokeTier(a.strokes);
+        var tier = strokeTier(Math.round(a.strokes));
         return '<span class="lb-pip ' + tier + (a.mulligan ? ' mull' : '') + (down ? ' down played' : '') + '" title="' +
           esc(t + ': ' + a.strokes + (a.mulligan ? ' (mulligan)' : '')) + '">' + a.strokes + '</span>';
       }).join('') + (chunk.length < 9 ? new Array(10 - chunk.length).join('<span></span>') : '') +
@@ -2087,15 +2087,15 @@
       var cells = HOLES.map(function(h){
         var a = t.byHole[h.n];
         if (!a) return '<td class="tv-cell">&mdash;</td>';
-        return '<td class="tv-cell played ' + strokeTier(a.strokes) + '"><span class="pip">' + a.strokes + '</span></td>';
+        return '<td class="tv-cell played ' + strokeTier(Math.round(a.strokes)) + '"><span class="pip">' + a.strokes + '</span></td>';
       }).join('');
       return '<tr><td class="tv-rank">' + (started ? places[i] : '\u2013') + '</td>' +
         '<td class="tv-name">' + esc(t.name) + '<span class="tv-members">' + t.members.map(function(k){ return esc(nm(k)); }).join(', ') + '</span></td>' +
         '<td class="tv-thru-cell">' + t.thru + '</td>' + cells +
         '<td>' + (started ? '<span class="tv-total-val">' + t.total + '</span><span class="tv-topar">(' + fmtPar(t.toPar) + ')</span>' : '<span class="tv-total-val">\u2013</span>') + '</td></tr>';
     }).join('');
-    wrap.innerHTML = '<div class="tv-teams-title">TEAM RESULTS \u00b7 BEST BALL</div>' +
-      '<div class="tv-teams-note">On each hole, the team counts its best player\u2019s score.</div>' +
+    wrap.innerHTML = '<div class="tv-teams-title">TEAM RESULTS \u00b7 AVERAGE SCORE</div>' +
+      '<div class="tv-teams-note">On each hole, the team scores its players\u2019 average.</div>' +
       '<table class="tv-board"><colgroup><col class="col-rank"><col class="col-player" style="width:30%"><col class="col-thru">' +
       HOLES.map(function(){ return '<col class="col-hole">'; }).join('') + '<col class="col-total"></colgroup>' +
       '<thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table>';
@@ -2120,7 +2120,7 @@
     function nm(k){ return shortName(names[k] || PLAYER_NAMES[k] || (CHECKINS[k] && CHECKINS[k].name) || k.split('~')[1] || k); }
     var html = '';
     if (teams){
-      var ranked = teamBestBall(teams, resByKey);
+      var ranked = teamScores(teams, resByKey);
       var places = [];
       ranked.forEach(function(t, i){
         var prev = ranked[i - 1];
@@ -2128,7 +2128,7 @@
       });
       places = places.map(function(pl, i){ return places.filter(function(x){ return x === pl; }).length > 1 ? 'T' + pl : pl; });
       renderTvTeams(ranked, places, nm);
-      html += '<h3>Team results \u00b7 best ball</h3><div class="tb-note">On each hole, the team counts its best player\u2019s score.</div><div class="tb-list">' + ranked.map(function(t, i){
+      html += '<h3>Team results \u00b7 average score</h3><div class="tb-note">On each hole, the team scores its players\u2019 average.</div><div class="tb-list">' + ranked.map(function(t, i){
         var started = t.thru > 0;
         return '<div class="lb-row"><div class="lb-top">' +
           '<div class="lb-rank">' + (started ? places[i] : '\u2013') + '</div>' +

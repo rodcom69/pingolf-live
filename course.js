@@ -595,8 +595,9 @@ var EVENT_CHECKIN = {'xgolf-2026-12-12': {fee: 5}};
 // Players get their own keys ('<eventId>~pat s.') so they never touch the regular players/PINs; the
 // Firestore rules let anyone save scores for these keys on this event only (firestore.rules isOpenPlayWrite).
 // Team competition (Rodney 2026-12-14, finance party): teams from Tami's email; Rodney isn't on a team
-// but stays on the individual board. Team score = BEST BALL: on each hole the team takes its best
-// member's counted strokes (mulligans included); to par over the holes anyone on the team has played.
+// but stays on the individual board. Team score = AVERAGE (Rodney switched from best ball 12/14): on each hole
+// the team scores the average of its members' counted strokes (members who have played that hole); team total =
+// sum of those hole averages, to par over the holes anyone on the team has played. Shown to 1 decimal.
 // Keys are the no-PIN player keys (event~first last-initial). Rename teams here when names come in.
 var EVENT_TEAMS = {'finance': [
   {name:'Team 1', members:['finance~john b.','finance~danielle m.','finance~christina s.','finance~john g.','finance~mark b.']},
@@ -608,20 +609,26 @@ var EVENT_TEAMS = {'finance': [
 var EVENT_ONES_TWOS = {'finance': true};
 function eventTeams(ev){ return (ev && EVENT_TEAMS[ev.id]) || null; }
 // resByKey: playerKey -> scoreRound result. Returns teams ranked, each {name, members, byHole, total, toPar, thru, aces, twos}.
-function teamBestBall(teams, resByKey){
+function r1(x){ return Math.round(x * 10) / 10; }
+function teamScores(teams, resByKey){
   var out = teams.map(function(t){
-    var byHole = {};
+    var sums = {};
     t.members.forEach(function(k){
       var r = resByKey[k]; if (!r) return;
       Object.keys(r.byHole).forEach(function(h){
-        var a = r.byHole[h];
-        if (!byHole[h] || a.strokes < byHole[h].strokes) byHole[h] = a;
+        sums[h] = sums[h] || {sum: 0, n: 0};
+        sums[h].sum += r.byHole[h].strokes; sums[h].n++;
       });
     });
-    var hs = Object.keys(byHole).map(function(h){ return byHole[h]; });
-    var total = hs.reduce(function(s, a){ return s + a.strokes; }, 0);
-    return {name: t.name, members: t.members, byHole: byHole, total: total, toPar: total - PAR * hs.length, thru: hs.length,
-      aces: hs.filter(function(a){ return a.strokes === 1; }).length, twos: hs.filter(function(a){ return a.strokes === 2; }).length};
+    var byHole = {}, total = 0, aces = 0, twos = 0;
+    Object.keys(sums).forEach(function(h){
+      var avg = sums[h].sum / sums[h].n;
+      total += avg;
+      byHole[h] = {strokes: r1(avg), n: sums[h].n};
+    });
+    t.members.forEach(function(k){ var r = resByKey[k]; if (r){ aces += r.aces; twos += r.twos; } });
+    var thru = Object.keys(byHole).length;
+    return {name: t.name, members: t.members, byHole: byHole, total: r1(total), toPar: r1(total - PAR * thru), thru: thru, aces: aces, twos: twos};
   });
   out.sort(function(a, b){ return a.toPar - b.toPar || b.thru - a.thru || b.aces - a.aces || b.twos - a.twos || a.name.localeCompare(b.name); });
   return out;
