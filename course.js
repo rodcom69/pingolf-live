@@ -213,7 +213,7 @@ COURSES['gallery-finance-2026'] = {
   name: "Pinball Gallery · 6 holes",
   brand: "FINANCE HOLIDAY PINGOLF", place: "Pinball Gallery, Malvern", mulligans: 1, simple: true,
   holes: [
-    {n:1, name:"Captain Fantastic", img:"captain-fantastic", target:20000, label:"20K", opdb:"GRveZ-MNE38"},
+    {n:1, name:"Captain Fantastic", img:"captain-fantastic", target:20000, label:"20K", balls:5, opdb:"GRveZ-MNE38"},
     {n:2, name:"Seawitch", img:"seawitch", target:60000, label:"60K", opdb:"GR6kB-MDz81"},
     {n:3, name:"The Addams Family", img:"addams-family", target:5000000, label:"5M", opdb:"G4ODR-MDXEy"},
     {n:4, name:"Jurassic Park", img:"jurassic-park-premium", target:25000000, label:"25M", opdb:"GK17D-MdEqz"},
