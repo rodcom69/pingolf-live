@@ -211,7 +211,7 @@ COURSES['zac-2026'] = {
 // simple: no email/IFPA asks anywhere (welcome step or cards). Link-only test event `finance` -> playpingolf.com/finance.
 COURSES['gallery-finance-2026'] = {
   name: "Pinball Gallery · 6 holes",
-  brand: "FINANCE HOLIDAY PINGOLF", place: "Pinball Gallery, Malvern", mulligans: 1, simple: true,
+  brand: "FINANCE HOLIDAY PINGOLF", place: "Pinball Gallery, Malvern", mulligans: 2, simple: true,
   holes: [
     {n:1, name:"Captain Fantastic", img:"captain-fantastic", target:20000, label:"20K", balls:5, opdb:"GRveZ-MNE38"},
     {n:2, name:"Seawitch", img:"seawitch", target:60000, label:"60K", opdb:"GR6kB-MDz81"},
