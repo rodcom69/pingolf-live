@@ -522,6 +522,8 @@
   .tv-board .tv-rank{font-family:"Teko",sans-serif;font-size:clamp(16px,2vw,28px);color:var(--gold);width:2.4vw;}
   .tv-board .tv-name{color:#f2eddd;text-align:left;font-weight:700;font-size:clamp(14px,1.9vw,26px);line-height:1.1;overflow-wrap:anywhere;}
   /* Wide board: the whole name shows (wraps if long) and the card number never gets cut off. */
+  .mull-badge{display:inline-block;vertical-align:middle;margin-left:6px;padding:1px 5px;border-radius:4px;background:var(--gold);color:#241c06;font-size:10px;font-weight:800;letter-spacing:.04em;line-height:1.4;}
+  .tv-board .mull-badge{font-size:clamp(9px,.9vw,13px);margin-left:.5vw;}
   .tv-board .tv-name .tv-card{white-space:nowrap;color:#b8ab86;font-weight:600;}
   .tv-board .tv-cell{font-family:"Teko",sans-serif;font-size:clamp(14px,1.8vw,24px);color:#5c5844;}
   .tv-board .tv-cell.played{color:#f2eddd;}
@@ -1906,7 +1908,7 @@
         '<div class="lb-top">' +
           '<div class="lb-rank">' + places[i] + '</div>' +
           '<div class="lb-who" style="flex:1;min-width:0;"><div class="lb-name">' + esc(mine ? p.name : shortName(p.name)) +
-            (showCardNo(p, counts) ? '<span class="lb-card">(' + esc(p.card) + ')</span>' : '') + '</div>' +
+            (showCardNo(p, counts) ? '<span class="lb-card">(' + esc(p.card) + ')</span>' : '') + mullBadge(p.res.mulligansUsed, MAX_MULLIGANS) + '</div>' +
             '<div class="lb-thru">' + sub + '</div></div>' +
           '<div class="lb-score tnum"><span class="lb-tot">' + p.res.total + '</span><span class="lb-par">(' + fmtPar(p.res.toPar) + ')</span></div>' +
           '<div class="lb-chev" aria-hidden="true">\u203a</div>' +
@@ -1923,6 +1925,8 @@
     });
     if (waiting.length) list.insertAdjacentHTML('beforeend', waitingRowsHtml(waiting));
   }
+  // Small badge once a player has played their mulligan(s) (Rodney 2026-12-14).
+  function mullBadge(used, max){ return max && used >= max ? '<span class="mull-badge">MULL \u2713</span>' : ''; }
   function waitingRowsHtml(waiting){
     return waiting.map(function(p){
       var mine = !!(me && me.key === p.key);
@@ -2000,7 +2004,8 @@
       }).join('');
       return '<tr>' +
         '<td class="tv-rank">' + places[i] + '</td>' +
-        '<td class="tv-name">' + esc(shortName(p.name)) + (showCardNo(p, counts) ? ' <span class="tv-card">(' + esc(p.card) + ')</span>' : '') + '</td>' +
+        '<td class="tv-name">' + esc(shortName(p.name)) + (showCardNo(p, counts) ? ' <span class="tv-card">(' + esc(p.card) + ')</span>' : '') +
+          mullBadge(p.res.mulligansUsed, mulls == null ? MAX_MULLIGANS : mulls) + '</td>' +
         '<td class="tv-thru-cell">' + p.res.thru + '</td>' +
         cells +
         '<td><span class="tv-total-val">' + p.res.total + '</span><span class="tv-topar">(' + fmtPar(p.res.toPar) + ')</span></td>' +
