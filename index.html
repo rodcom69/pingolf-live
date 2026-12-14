@@ -388,6 +388,7 @@
   .team-board .lb-row{cursor:default;}
   .team-board .lb-strip{display:flex;}
   .team-board .tb-members{font-size:12px;color:var(--text-dim);margin-top:2px;white-space:normal;}
+  .team-board .tb-note{font-size:12px;color:var(--text-dim);margin:-2px 2px 10px;}
   .team-board .tb-ot{margin:12px 2px 0;font-size:14px;color:var(--text);}
   .team-board .tb-ot b{color:var(--gold);}
   .team-board .tb-sep{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim);margin:18px 2px -4px;}
@@ -547,6 +548,7 @@
     <div class="tabs">
       <button class="tab-btn active" data-tab="score"><span class="long">Enter </span>Score</button>
       <button class="tab-btn" data-tab="board"><span class="long">Leader</span><span class="short">Board</span><span class="long">board</span></button>
+      <button class="tab-btn" data-tab="teams" style="display:none;">Teams</button>
       <button class="tab-btn" data-tab="rules"><span class="long">Objectives</span><span class="short">Targets</span></button>
       <button class="tab-btn" data-tab="history">History</button>
     </div>
@@ -661,7 +663,7 @@
       <button type="button" id="shareBtn">Share</button>
     </div>
     <div class="closed-banner" id="closedBanner" hidden></div>
-    <div class="team-board" id="teamBoard" hidden></div>
+    <div class="team-board" id="otLeader" hidden></div>
     <div id="tvBoardWrap" style="overflow-x:auto;"></div>
     <div class="lb-hint" id="lbHint"></div>
     <div class="lb-legend" id="lbLegend"></div>
@@ -685,6 +687,10 @@
     <div class="note" id="rulesNoteFull" style="margin-top:0;font-size:13.5px;line-height:1.5;"></div>
     <p style="margin:12px 0 0;"><a class="print-link" href="scoring.html">Printable scoring chart &rarr;</a></p>
     <div class="obj-list" id="objList"></div>
+  </section>
+
+  <section class="panel" id="panel-teams">
+    <div class="team-board" id="teamBoard"></div>
   </section>
 
   <section class="panel" id="panel-history">
@@ -1254,7 +1260,7 @@
   });
   showMe();
 
-  var TAB_NAMES = ['score', 'board', 'rules', 'history'];
+  var TAB_NAMES = ['score', 'board', 'teams', 'rules', 'history'];
   function activateTab(name){
     if (TAB_NAMES.indexOf(name) === -1) return;
     document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === name); });
@@ -2063,10 +2069,15 @@
 
   // Team board (EVENT_TEAMS) + "most 1s and 2s" leader (EVENT_ONES_TWOS), above the player board.
   function renderTeamBoard(){
-    var box = document.getElementById('teamBoard');
+    var box = document.getElementById('teamBoard'), otBox = document.getElementById('otLeader');
+    var tabBtn = document.querySelector('.tab-btn[data-tab="teams"]');
     if (!box) return;
     var teams = eventTeams(CURRENT_EVENT), ot = !!(CURRENT_EVENT && EVENT_ONES_TWOS[CURRENT_EVENT.id]);
-    if (!teams && !ot){ box.hidden = true; box.innerHTML = ''; return; }
+    if (tabBtn) tabBtn.style.display = teams ? '' : 'none';
+    if (CURRENT_EVENT && !teams && window.location.hash.slice(1) === 'teams') window.location.hash = 'board';
+    if (!teams){ box.innerHTML = ''; }
+    if (!ot){ otBox.hidden = true; otBox.innerHTML = ''; }
+    if (!teams && !ot) return;
     var byPlayer = groupByCard(allAttempts), resByKey = {}, names = {};
     Object.keys(byPlayer).forEach(function(k){
       var p = byPlayer[k];
@@ -2083,7 +2094,7 @@
         places.push(prev && t.thru && prev.toPar === t.toPar && prev.thru === t.thru && prev.aces === t.aces && prev.twos === t.twos ? places[i - 1] : String(i + 1));
       });
       places = places.map(function(pl, i){ return places.filter(function(x){ return x === pl; }).length > 1 ? 'T' + pl : pl; });
-      html += '<h3>Team scoreboard \u00b7 best ball</h3><div class="tb-list">' + ranked.map(function(t, i){
+      html += '<h3>Team results \u00b7 best ball</h3><div class="tb-note">On each hole, the team counts its best player\u2019s score.</div><div class="tb-list">' + ranked.map(function(t, i){
         var started = t.thru > 0;
         return '<div class="lb-row"><div class="lb-top">' +
           '<div class="lb-rank">' + (started ? places[i] : '\u2013') + '</div>' +
@@ -2094,15 +2105,14 @@
           '</div>' + scorecardStrip({byHole: t.byHole}) + '</div>';
       }).join('') + '</div>';
     }
+    box.innerHTML = html;
     if (ot){
       var counts = Object.keys(resByKey).map(function(k){ return {k: k, n: resByKey[k].aces + resByKey[k].twos}; })
         .filter(function(c){ return c.n > 0; }).sort(function(a, b){ return b.n - a.n; });
       var top = counts.length ? counts.filter(function(c){ return c.n === counts[0].n; }) : [];
-      html += '<div class="tb-ot">\u2b50 Most 1s &amp; 2s: ' + (top.length ? top.map(function(c){ return '<b>' + esc(nm(c.k)) + '</b>'; }).join(', ') + ' (' + top[0].n + ')' : 'nobody yet') + '</div>';
+      otBox.innerHTML = '<div class="tb-ot">\u2b50 Most 1s &amp; 2s: ' + (top.length ? top.map(function(c){ return '<b>' + esc(nm(c.k)) + '</b>'; }).join(', ') + ' (' + top[0].n + ')' : 'nobody yet') + '</div>';
+      otBox.hidden = false;
     }
-    html += '<div class="tb-sep">Individual scoreboard</div>';
-    box.innerHTML = html;
-    box.hidden = false;
   }
   function renderAll(){
     renderScoreTab();
