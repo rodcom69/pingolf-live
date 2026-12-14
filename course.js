@@ -217,7 +217,7 @@ COURSES['gallery-finance-2026'] = {
     {n:2, name:"Taxi", img:"taxi", target:1000000, label:"1M", opdb:"GrN90-MJrnj"},
     {n:3, name:"Fish Tales", img:"fish-tales", target:15000000, label:"15M", opdb:"G5Wxd-MLxl3"},
     {n:4, name:"Jurassic Park", img:"jurassic-park-premium", target:25000000, label:"25M", opdb:"GK17D-MdEqz"},
-    {n:5, name:"Godzilla", img:"godzilla-premium", target:50000000, label:"50M", opdb:"GweeP-MW95j"},
+    {n:5, name:"Godzilla", img:"godzilla-premium", target:25000000, label:"25M", opdb:"GweeP-MW95j"},
     {n:6, name:"Beetlejuice", img:"beetlejuice", target:10000000, label:"10M", opdb:"GqZVo-Mb5xK"}
   ]
 };
