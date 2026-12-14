@@ -215,7 +215,7 @@ COURSES['gallery-finance-2026'] = {
   holes: [
     {n:1, name:"Captain Fantastic", img:"captain-fantastic", target:20000, label:"20K", balls:5, opdb:"GRveZ-MNE38"},
     {n:2, name:"Taxi", img:"taxi", target:1000000, label:"1M", opdb:"GrN90-MJrnj"},
-    {n:3, name:"Fish Tales", img:"fish-tales", target:10000000, label:"10M", opdb:"G5Wxd-MLxl3"},
+    {n:3, name:"Fish Tales", img:"fish-tales", target:15000000, label:"15M", opdb:"G5Wxd-MLxl3"},
     {n:4, name:"Jurassic Park", img:"jurassic-park-premium", target:25000000, label:"25M", opdb:"GK17D-MdEqz"},
     {n:5, name:"JAWS", img:"pc-jaws", target:15000000, label:"15M", opdb:"GLWll-MXr4N"},
     {n:6, name:"Beetlejuice", img:"beetlejuice", target:10000000, label:"10M", opdb:"GqZVo-Mb5xK"}
