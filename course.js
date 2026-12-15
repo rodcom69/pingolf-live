@@ -468,7 +468,9 @@ COURSES['demo-xgolf'] = Object.assign({}, COURSES['xgolf-2026-12'], {
 COURSES['xgolf-2026-12-12'] = Object.assign({}, COURSES['xgolf-2026-12'], {
   name: 'X-Golf · 18 machines (Dec 12 tournament)',
   holes: COURSES['xgolf-2026-12'].holes.map(function(h){
-    var t = {2:[40000,'40K'], 3:[7000000,'7M'], 5:[45000000,'45M'], 8:[140000,'140K'], 10:[55000000,'55M'], 14:[35000000,'35M'], 15:[200000,'200K']}[h.n];
+    // Rodney 2026-12-15, from the Dec 12 results (15 players): X-Men 55M→65M, MM 8M→9M, Joker Poker 140K→160K
+    // (66% made par), Ali 200K→175K (26%), NBA Fast Break 60→55 (20%). Saved scores keep their strokes.
+    var t = {2:[40000,'40K'], 3:[7000000,'7M'], 5:[45000000,'45M'], 8:[160000,'160K'], 9:[9000000,'9M'], 10:[65000000,'65M'], 14:[35000000,'35M'], 15:[175000,'175K'], 16:[55,'55']}[h.n];
     return t ? Object.assign({}, h, {target: t[0], label: t[1]}) : h;
   })
 });
