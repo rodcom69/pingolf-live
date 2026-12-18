@@ -614,6 +614,37 @@ COURSES['gallery-2026'] = {
     {n:81, name:"World Cup Soccer", img:"world-cup-soccer", target:1000000000, label:"1B", opdb:"G42E2-MQP9e"}
   ]
 };
+// 9-hole templates (Rodney 2026-12-18: "you pick the 9 games for now, we might change our mind, but this is a
+// template"). Claude's picks, oldest to newest, one per era. Holes copied from the full venue course by name, with
+// party-friendly targets where noted. The full courses stay as they are (and feed /admin/<loc>'s course builder).
+function nineFrom(base, picks){
+  return picks.map(function(p, i){
+    var h = COURSES[base].holes.filter(function(x){ return x.name === p[0]; })[0];
+    var o = Object.assign({}, h, {n: i + 1});
+    if (p[1]) { o.target = p[1]; o.label = p[2]; }
+    return o;
+  });
+}
+// DPC NYE: EM, '70s SS, '79, '84, '93 DMD, '96 Sega, boutique JJP, modern Stern, newest Stern (Fallout = DPC's most played).
+COURSES['dpc-nye-2026'] = {
+  name: 'DPC NYE Pingolf · 9 machines',
+  brand: 'DELAWARE PINBALL COLLECTIVE', place: 'Wilmington, DE', mulligans: 1, simple: true,
+  holes: nineFrom('dpc-2026', [
+    ['Wizard!'], ['Eight Ball'], ['Star Trek (Bally 1979)', 150000, '150K'], ['Space Shuttle'],
+    ['White Water', 40000000, '40M'], ['Twister', 100000000, '100M'], ['Dialed In! (LE)', 40000000, '40M'],
+    ['Godzilla (Premium)', 150000000, '150M'], ['Fallout (Premium)', 60000000, '60M']
+  ])
+};
+// Pinball Gallery Demo: EM, '79, '82, '89, '92, '94, boutique JJP, modern Stern, modern Spooky. Skips machines that were
+// down or beat up for the Finance party (Addams Family, Seawitch, Taxi) and Fish Tales (in the back).
+COURSES['gallery-demo-2026'] = {
+  name: 'Pinball Gallery Demo · 9 machines',
+  brand: 'PINBALL GALLERY', place: 'Malvern, PA', mulligans: 1,
+  holes: nineFrom('gallery-2026', [
+    ['Aztec'], ['Paragon'], ['Eight Ball Deluxe (LE)'], ['Black Knight 2000'], ['Creature from the Black Lagoon'],
+    ['World Cup Soccer', 500000000, '500M'], ['Elton John (PE)'], ['Godzilla (Premium)', 150000000, '150M'], ['Beetlejuice']
+  ])
+};
 // PinCrossing Players Pick 7 (Rodney 2026-11-26): same 11 machines and targets as pincrossing-2026,
 // but each player plays only 7 games of their choice. After the 7th, the other machines lock and the
 // 1 mulligan opens (replay one of your 7); then the card is done. pick:N = games per card, par 3 x N.
@@ -681,7 +712,7 @@ var LOCATIONS = {
 };
 var COURSE_LOCATION = {
   'xgolf-2026-12': 'xgolf', 'xgolf-2026-12-12': 'xgolf', 'xgolf-time-machine': 'xgolf', 'pincrossing-2026': 'pincrossing', 'pincrossing-pick7': 'pincrossing', 'basement-2026': 'basement',
-  'michael-2026': 'michael', 'michael-pro-2026': 'michael', 'manor-2026': 'manor', 'chad-2026': 'chad', 'zac-2026': 'zac', 'joe-2026': 'joe', 'dpc-2026': 'dpc', 'gallery-2026': 'gallery'
+  'michael-2026': 'michael', 'michael-pro-2026': 'michael', 'manor-2026': 'manor', 'chad-2026': 'chad', 'zac-2026': 'zac', 'joe-2026': 'joe', 'dpc-2026': 'dpc', 'gallery-2026': 'gallery', 'dpc-nye-2026': 'dpc', 'gallery-demo-2026': 'gallery'
   // demo-xgolf: no location (organizer only)
 };
 function courseLoc(courseId){ return COURSE_LOCATION[courseId] || ''; }
