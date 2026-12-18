@@ -457,7 +457,7 @@ COURSES['joe-2026'] = {
 COURSES['dpc-2026'] = {
   name: 'DPC NYE Pingolf · Players Pick 9',  // Rodney 2026-12-18: was 'Delaware Pinball Collective · Players Pick 9'
   brand: 'DELAWARE PINBALL COLLECTIVE', place: 'Wilmington, DE', mulligans: 1, pick: 9,
-  listed: true,  // public (Rodney 2026-11-27): in everyone's course dropdown, like PinCrossing
+  simple: true,  // Rodney 2026-12-18: NYE party like Finance (no PIN, no email/IFPA asks); no longer listed in the dropdown
   holes: [
     {n:1, name:"Argosy", img:"argosy", target:75000, label:"75K", balls:5, opdb:"Gr31Y-MQ9bZ"},
     {n:2, name:"Avengers: Infinity Quest (Premium)", img:"pc-avengers", target:50000000, label:"50M", opdb:"Gj66P-MXr0E-A1nx0"},
@@ -807,7 +807,7 @@ function teamScores(teams, resByKey){
   out.sort(function(a, b){ return a.toPar - b.toPar || b.thru - a.thru || b.aces - a.aces || b.twos - a.twos || a.name.localeCompare(b.name); });
   return out;
 }
-var EVENT_NO_PIN = {'finance': true};
+var EVENT_NO_PIN = {'finance': true, 'dpc': true};  // dpc: Rodney 2026-12-18, NYE like the Finance party: one link, name and go
 function eventNoPin(ev){ return !!(ev && EVENT_NO_PIN[ev.id]); }
 function noPinKey(eventId, name){ return eventId + '~' + playerKey(name); }
 function eventCheckin(ev){ return (ev && EVENT_CHECKIN[ev.id]) || null; }
