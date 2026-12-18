@@ -208,7 +208,7 @@ COURSES['zac-2026'] = {
 // (Spooky; Rodney wanted a modern non-Stern). New targets: Capt. Fantastic 20K, Addams 5M (~1/3 of PAPA's 16M median),
 // Beetlejuice 10M (76 Pinside owner scores: lowest 4-6M, ~10th pct 11-13M, median ~90M), Taxi 1M (Rodney; 180 Pinside scores: lowest 1.2M, 10th pct 1.7M, median 6.2M). Was 9 holes 1979-2024
 // (Rodney: not Labyrinth, not Grand Lizard). Very easy targets; halved on 2026-12-13 because most guests aren't pinball players (Rodney: that's enough, not easier). No PIN (EVENT_NO_PIN).
-// simple: no email/IFPA asks anywhere (welcome step or cards). Link-only test event `finance` -> playpingolf.com/finance.
+// simple: no email/IFPA asks anywhere (welcome step or cards). Event `finance` archived 2026-12-18 (closed; public link + QR sign removed, history kept).
 COURSES['gallery-finance-2026'] = {
   name: "Pinball Gallery · 6 holes",
   brand: "FINANCE HOLIDAY PINGOLF", place: "Pinball Gallery, Malvern", mulligans: 1, simple: true,
