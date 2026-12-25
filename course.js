@@ -712,6 +712,7 @@ var LOCATIONS = {
   dpc:         'Delaware Pinball Collective',
   gallery:     'Pinball Gallery'
 };
+// KEEP IN STEP with courseOfLoc() in firestore.rules (a location can only start events on its own courses).
 var COURSE_LOCATION = {
   'xgolf-2026-12': 'xgolf', 'xgolf-2026-12-12': 'xgolf', 'xgolf-time-machine': 'xgolf', 'pincrossing-2026': 'pincrossing', 'pincrossing-pick7': 'pincrossing', 'basement-2026': 'basement',
   'michael-2026': 'michael', 'michael-pro-2026': 'michael', 'manor-2026': 'manor', 'chad-2026': 'chad', 'zac-2026': 'zac', 'joe-2026': 'joe', 'dpc-2026': 'dpc', 'gallery-2026': 'gallery', 'dpc-nye-2026': 'dpc', 'gallery-demo-2026': 'gallery'
@@ -908,7 +909,7 @@ function chartStrokes(target, score, balls){
   for (var i = 0; i < r.length; i++) if (score >= r[i].lo) return r[i].s;
   return MAX_STROKES;
 }
-function fmtNum(n){ return n.toLocaleString("en-US"); }
+function fmtNum(n){ return Number(n).toLocaleString("en-US"); }
 function esc(v){
   return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
@@ -1040,9 +1041,24 @@ function machineDefaults(loc, name){
   });
   return out;
 }
+// Built-course data comes from the database, so clean it before any page shows it: names lose < > " `,
+// art names keep only letters/digits/dashes, a hole without a name or a number target becomes a placeholder.
+function cleanDbHoles(holes){
+  return (Array.isArray(holes) ? holes : []).map(function(h, i){
+    // A broken entry keeps its slot (scores are saved by hole number) as a plain placeholder.
+    if (!h || typeof h.name !== 'string' || !h.name.trim() || typeof h.target !== 'number' || !isFinite(h.target) || h.target <= 0)
+      return {name: 'Hole ' + (i + 1), target: 1, img: ''};
+    var o = {name: h.name.replace(/[<>"`]/g, '').slice(0, 60), target: h.target,
+             img: typeof h.img === 'string' && /^[a-z0-9-]{1,60}$/i.test(h.img) ? h.img : ''};
+    if (typeof h.balls === 'number' && h.balls >= 1 && h.balls <= 9) o.balls = Math.round(h.balls);
+    return o;
+  });
+}
 function registerDbCourse(id, d){
+  d = Object.assign({}, d, {holes: cleanDbHoles(d.holes),
+    name: String(d.name || 'Course').replace(/[<>"`]/g, '').slice(0, 60)});
   var base = locBaseCourse(d.loc) || {};
-  var n = (d.holes || []).length;
+  var n = d.holes.length;
   COURSES[id] = {
     name: d.name + ' · ' + n + ' machine' + (n === 1 ? '' : 's'),
     brand: base.brand || (LOCATIONS[d.loc] || '').toUpperCase() + ' PINGOLF', place: base.place || LOCATIONS[d.loc] || '',
@@ -1062,7 +1078,8 @@ function registerDbCourse(id, d){
 // Calls onChange() after every load/change (first call = courses ready).
 function watchDbCourses(db, onChange, onErr){
   return db.collection('courses').onSnapshot(function(snap){
-    snap.docs.forEach(function(doc){ registerDbCourse(doc.id, doc.data()); });
+    // One bad course doc must never stop the page loading: skip it.
+    snap.docs.forEach(function(doc){ try { registerDbCourse(doc.id, doc.data()); } catch (e) { console.warn('Skipped course ' + doc.id, e); } });
     onChange(snap);
   }, function(err){ if (onErr) onErr(err); onChange(null); });
 }

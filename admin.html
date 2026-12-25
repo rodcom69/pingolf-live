@@ -335,7 +335,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
-<script src="course.js?v=2026-12-21a"></script>
+<script src="course.js?v=2026-12-24a"></script>
 <script src="objectives.js?v=2026-12-13h"></script>
 <script>
 (function(){
@@ -573,9 +573,21 @@
     // read). Writing the swapped id made every location-admin save fail: the rules forbid changing the course.
     if (live.dbCourse && d.course === live.course) d.course = live.dbCourse;
     if (LOC && live.id) { d.course = live.dbCourse || live.course; d.test = !!live.test; }
+    // An existing event: write only the fields that changed, and never the hole/hidden lists (those use
+    // arrayUnion/arrayRemove), so a save from a stale copy can't undo a close or hide made on another device.
+    if (live.id) {
+      var raw = Object.assign({}, live, {course: live.dbCourse || live.course}), upd = {};
+      Object.keys(d).forEach(function(k){
+        if (['closedHoles', 'removedHoles', 'hiddenPlayers'].indexOf(k) !== -1) return;
+        if (JSON.stringify(d[k]) !== JSON.stringify(raw[k])) upd[k] = d[k];
+      });
+      if (!('closedHoles' in live)) upd.closedHoles = [];
+      d = upd;
+    }
     return adminBatch(function(batch, stamp){
       d.unlockId = stamp.unlockId;
-      batch.set(db.collection('events').doc(id), d);
+      if (live.id) batch.update(db.collection('events').doc(id), d);
+      else batch.set(db.collection('events').doc(id), d);
     }).then(done(msg)).catch(failed);
   }
 
@@ -999,8 +1011,10 @@
     if (!name || !renaming) return;
     var p = renaming, ev = currentEvent, newKey = playerKey(name);
     $('renameOverlay').classList.remove('show');
+    // Every card of this player in the event moves (multi-card rows only hold one card each).
+    var mine = attempts.filter(function(a){ return a.playerKey === p.key; });
     adminBatch(function(batch, stamp){
-      p.all.forEach(function(a){
+      mine.forEach(function(a){
         batch.update(db.collection('attempts').doc(a.id), Object.assign({playerName: name, playerKey: newKey}, stamp));
       });
       // A hidden player stays hidden under the new name.

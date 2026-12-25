@@ -22,6 +22,7 @@ function addObjectiveCourse(id, loc, course){
 // complete it on; not done after 9 balls = 9. goal = short task, how = how to do it.
 // Rodney chose the hard objectives. easy = the easier one kept ready: swap it in by moving easy.goal/how into goal/how.
 // Research + Chad's edit doc: https://claude.ai/artifact/RqFU1JUzudradGTumCNDkx
+// New objectives courses: also add them to courseOfLoc() in firestore.rules.
 addObjectiveCourse('chad-obj-2026', 'chad', {
   name: "Chad's House Objectives · 14 machines (draft)",
   brand: "CHAD'S HOUSE OBJECTIVES", place: "Chad's House", mulligans: 1,

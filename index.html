@@ -761,7 +761,7 @@
 <!-- Firebase (compat SDK: plain script-tag API, no bundler needed) -->
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
-<script src="course.js?v=2026-12-21a"></script>
+<script src="course.js?v=2026-12-24a"></script>
 <script src="objectives.js?v=2026-12-13h"></script>
 
 <script>
@@ -1346,8 +1346,8 @@
         return;
       }
       var scoreLine = isGoal(h)
-        ? (a ? (a.method === 'ball' ? ('Done on ball ' + a.ball) : 'Not done in 9 balls') : '<span class="goal-link"><span style="font-weight:600;color:var(--text-dim);">Objective:</span> ' + esc(h.label) + ' <u>how?</u></span>')
-        : a ? (a.method === 'ball' ? ('Made ' + h.label + ' on ball ' + a.ball) : ('Score: ' + fmtNum(a.rawScore))) : ('Target ' + h.label);
+        ? (a ? (a.method === 'ball' ? ('Done on ball ' + esc(a.ball)) : 'Not done in 9 balls') : '<span class="goal-link"><span style="font-weight:600;color:var(--text-dim);">Objective:</span> ' + esc(h.label) + ' <u>how?</u></span>')
+        : a ? (a.method === 'ball' ? ('Made ' + h.label + ' on ball ' + esc(a.ball)) : ('Score: ' + esc(fmtNum(a.rawScore)))) : ('Target ' + h.label);
       btn.innerHTML =
         (a && a.mulligan ? '<div class="mull-tag">MULL</div>' : '') +
         '<div class="art"><img src="' + holeImg(h) + '" alt="" loading="lazy"><div class="hn tnum">' + h.n + '</div>' +
@@ -2060,6 +2060,14 @@
     if (keep && done.some(function(e){ return e.id === keep; })) sel.value = keep;
     renderHistoryBoard(sel.value);
   }
+  // A past event's board uses that event's own settings (cards, ranking, closed holes), not the shown event's.
+  function historyBoard(ev, list){
+    var keepMulti = MULTI_CARD, keepRank = RANK_FINISHED_FIRST;
+    MULTI_CARD = !!ev.multiCard; RANK_FINISHED_FIRST = eventRanksFinishedFirst(ev);
+    try {
+      return buildBoardHtml(list, courseHoles(ev.course), ev.removedHoles || [], ev.closedHoles || [], ev.hiddenPlayers || [], eventMulligans(ev), coursePick(ev.course));
+    } finally { MULTI_CARD = keepMulti; RANK_FINISHED_FIRST = keepRank; }
+  }
   function renderHistoryBoard(eventId){
     var ev = EVENTS.find(function(e){ return e.id === eventId; });
     var wrap = document.getElementById('historyBoardWrap');
@@ -2068,7 +2076,7 @@
       if (document.getElementById('historyEventSelect').value !== eventId) return;
       var where = [ev.location, eventWhen(ev)].filter(Boolean).join(' \u00b7 ');
       wrap.innerHTML = (where ? '<div class="sub" style="margin:8px 0;">' + esc(where) + '</div>' : '') +
-        (buildBoardHtml(list, courseHoles(ev.course), ev.removedHoles || [], [], ev.hiddenPlayers || [], eventMulligans(ev), coursePick(ev.course)) || '<div class="empty-note">No scores in this event.</div>');
+        (historyBoard(ev, list) || '<div class="empty-note">No scores in this event.</div>');
     };
     if (historyLoaded[eventId]) { show(historyLoaded[eventId]); return; }
     wrap.innerHTML = '<div class="empty-note">Loading&hellip;</div>';
