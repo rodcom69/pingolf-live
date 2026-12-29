@@ -236,7 +236,6 @@ var VENUE_MACHINES = {
     {name:"Cactus Canyon (Lyman Upgrade)", opdb:"G4835-M2YPK-ARkb7"},
     {name:"Comet", opdb:"Gryd3-MLqjd"},
     {name:"Conquest 200", opdb:"G4E88-MLEo0"},
-    {name:"Deadpool (Premium)", opdb:"G6lnq-MRj7Z"},
     {name:"Demolition Man", opdb:"G5bv3-MLW68"},
     {name:"Dialed In! (LE)", opdb:"G4X2l-MYepl-A1WXy"},
     {name:"Dungeons & Dragons: The Tyrant's Eye (Pro)", opdb:"GK1Ej-MwNZr"},
@@ -470,7 +469,7 @@ COURSES['dpc-2026'] = {
     {n:8, name:"Cactus Canyon (Lyman Upgrade)", img:"cactus-canyon", target:30000000, label:"30M", opdb:"G4835-M2YPK-ARkb7"},
     {n:9, name:"Comet", img:"comet", target:3000000, label:"3M", opdb:"Gryd3-MLqjd"},
     {n:10, name:"Conquest 200", img:"conquest-200", target:100000, label:"100K", balls:5, opdb:"G4E88-MLEo0"},
-    {n:11, name:"Deadpool (Premium)", img:"deadpool-pro", target:75000000, label:"75M", opdb:"G6lnq-MRj7Z"},
+    // n:11 Deadpool (Premium) removed 2026-12-29: Rodney sold it 12/27 (left as a gap so hole numbers don't shift)
     {n:12, name:"Demolition Man", img:"demolition-man", target:500000000, label:"500M", opdb:"G5bv3-MLW68"},
     {n:13, name:"Dialed In! (LE)", img:"dialed-in", target:75000000, label:"75M", opdb:"G4X2l-MYepl-A1WXy"},
     {n:14, name:"Dungeons & Dragons: The Tyrant's Eye (Pro)", img:"dnd-tyrants-eye", target:75000000, label:"75M", opdb:"GK1Ej-MwNZr"},
