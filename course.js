@@ -242,6 +242,7 @@ var VENUE_MACHINES = {
     {name:"Dungeons & Dragons: The Tyrant's Eye (Pro)", opdb:"GK1Ej-MwNZr"},
     {name:"Eight Ball", opdb:"GrN7J-MJ78q"},
     {name:"Fallout (Premium)", opdb:"GELVv-Mx0dl-A9jbv"},
+    {name:"Firepower", opdb:"G5VDd-MJpqO"},
     {name:"Foo Fighters (Pro)", opdb:"GpeoL-MyNPq"},
     {name:"Future Spa", opdb:"G5Dbo-M3dv6"},
     {name:"The Games", opdb:"GR9NZ-Ml99O"},
@@ -518,7 +519,8 @@ COURSES['dpc-2026'] = {
     {n:57, name:"White Water", img:"white-water", target:75000000, label:"75M", opdb:"GRQKz-MyNXz"},
     {n:58, name:"Wild Fyre", img:"wild-fyre", target:200000, label:"200K", opdb:"GrOwV-Ml9kO"},
     {n:59, name:"Wizard!", img:"pc-wizard", target:80000, label:"80K", balls:5, opdb:"G4l8K-MJwXy"},
-    {n:60, name:"World Cup Soccer", img:"world-cup-soccer", target:1000000000, label:"1B", opdb:"G42E2-MQP9e"}
+    {n:60, name:"World Cup Soccer", img:"world-cup-soccer", target:1000000000, label:"1B", opdb:"G42E2-MQP9e"},
+    {n:61, name:"Firepower", img:"pc-firepower", target:350000, label:"350K", opdb:"G5VDd-MJpqO"}  // Rodney's, on the floor 2026-12-29 (added last so hole numbers don't shift)
   ]
 };
 // Pinball Gallery (Malvern PA), Pinball Map location 6643 (Rodney 2026-12-18: "get the pinball gallery ready",
