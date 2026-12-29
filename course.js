@@ -73,7 +73,7 @@ var COURSES = {
     holes: [
       {n:1, name:"Batman 66 (Catwoman)", img:"batman-66-catwoman", target:200000000, label:"200M", opdb:"GRoz4-MjBV6-A1Den"},
       {n:2, name:"Harry Potter CE", img:"harry-potter-ce", target:400000000, label:"400M", opdb:"GWyBj-MdEbK-AOPdq"},
-      {n:3, name:"JAWS Premium", img:"pc-jaws", target:250000000, label:"250M", opdb:"GLWll-M1r8O-ARnV7"},
+      {n:3, name:"JAWS 50th Anniversary Premium", img:"pc-jaws", target:250000000, label:"250M", opdb:"GLWll-M1r8O-ARnV7"},
       {n:4, name:"Star Wars: Fall of the Empire CE", img:"sw-fall-of-the-empire", target:300000000, label:"300M", opdb:"Gxv81-Mo1rp-A9Qew"},
       {n:5, name:"King Kong Premium", img:"pc-king-kong", target:300000000, label:"300M", opdb:"GEL0V-MyN8E-A1Dkr"}
     ]
