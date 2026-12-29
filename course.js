@@ -449,7 +449,7 @@ COURSES['joe-2026'] = {
     {n:6, name:"Fallout (LE)", img:"fallout-vault-boy", target:100000000, label:"100M", opdb:"GELVv-Mx0dl-A1J25"}
   ]
 };
-// Delaware Pinball Collective (1100 First State Blvd, Wilmington DE; Rodney 2026-11-26): public course like
+// Delaware Pinball Collective (1300 First State Blvd, Wilmington DE 19804 since the Dec 2026 move to DPC2; was 1100; Rodney 2026-11-26): public course like
 // PinCrossing (listed in everyone's dropdown). All 60 machines from Pinball Map (location 16645, Nov 2026), in
 // Pinball Map's order. Players Pick 9 (Rodney's pick): any 9 of the 60, then the rest lock and the 1 mulligan opens.
 // EMs are 5-ball except Big Hit (baseball, 3-ball) per Rodney. Targets: reused from other courses where the
