@@ -696,6 +696,15 @@ COURSES['xgolf-time-machine'] = {
     return Object.assign({}, h, {n: i + 1});
   })
 };
+// X-Golf 17 (Rodney 2026-12-29): the current floor. Cyclopes went to High End Pinball for restoration; NBA Fast Break
+// (sold) is replaced by Toy Story 4. A new course so events already played on the 18 keep their hole numbers and scores.
+COURSES['xgolf-2027'] = Object.assign({}, COURSES['xgolf-2026-12'], {
+  name: 'X-Golf · 17 machines (2027)',
+  holes: COURSES['xgolf-2026-12'].holes.filter(function(h){ return h.name !== 'Cyclopes'; }).map(function(h, i){
+    var o = h.name === 'NBA Fast Break' ? {name:'Toy Story 4', target:40000000, label:'40M', img:'toy-story-4', opdb:'GJ2o0-MrRye-ARNwE'} : h;
+    return Object.assign({}, o, {n: i + 1});
+  })
+});
 var DEFAULT_COURSE = 'xgolf-2026-12';
 // Locations: each one has its own admin login (admin.html?loc=<id>, its own PIN, set by the organizer on
 // admin.html > Location PINs). A location admin sees only events whose course belongs to that location and can
@@ -714,7 +723,7 @@ var LOCATIONS = {
 };
 // KEEP IN STEP with courseOfLoc() in firestore.rules (a location can only start events on its own courses).
 var COURSE_LOCATION = {
-  'xgolf-2026-12': 'xgolf', 'xgolf-2026-12-12': 'xgolf', 'xgolf-time-machine': 'xgolf', 'pincrossing-2026': 'pincrossing', 'pincrossing-pick7': 'pincrossing', 'basement-2026': 'basement',
+  'xgolf-2026-12': 'xgolf', 'xgolf-2026-12-12': 'xgolf', 'xgolf-2027': 'xgolf', 'xgolf-time-machine': 'xgolf', 'pincrossing-2026': 'pincrossing', 'pincrossing-pick7': 'pincrossing', 'basement-2026': 'basement',
   'michael-2026': 'michael', 'michael-pro-2026': 'michael', 'manor-2026': 'manor', 'chad-2026': 'chad', 'zac-2026': 'zac', 'joe-2026': 'joe', 'dpc-2026': 'dpc', 'gallery-2026': 'gallery', 'dpc-nye-2026': 'dpc', 'gallery-demo-2026': 'gallery'
   // demo-xgolf: no location (organizer only)
 };
