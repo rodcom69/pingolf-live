@@ -2316,7 +2316,7 @@
     // The header shows the course on screen; "Switch course" opens the chooser when there's more than one.
     var list = pickerEvents();
     document.getElementById('cpName').textContent = CURRENT_EVENT ? courseLabel(CURRENT_EVENT) + (CURRENT_EVENT.status === 'closed' ? ' (finished)' : '') : '';
-    var many = list.length > 1;
+    var many = list.length > 1 && !(CURRENT_EVENT && CURRENT_EVENT.id === 'dpc'); // DPC NYE: no course switching (Rodney 2026-12-30)
     document.getElementById('cpSwitch').hidden = !many;
     document.getElementById('cpBtn').disabled = !many;
     document.getElementById('cpLabel').textContent = CURRENT_EVENT && isHomeEvent(CURRENT_EVENT) ? 'Home course' : 'Course';
