@@ -761,7 +761,7 @@
 <!-- Firebase (compat SDK: plain script-tag API, no bundler needed) -->
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
-<script src="course.js?v=20261230b-12-29c"></script>
+<script src="course.js?v=20261230c-12-29c"></script>
 <script src="objectives.js?v=2026-12-13h"></script>
 
 <script>
@@ -2321,7 +2321,7 @@
   // A course is in everyone's dropdown if its event is a real one, or its course says listed (PinCrossing).
   // Other test events (home courses like Basement) are link-only, but show in the dropdown on phones that have opened one.
   // No-PIN party events (Finance) are always link-only, even if the Test box is off.
-  function eventListed(e){ return !eventNoPin(e) && (!e.test || !!courseInfo(e.course).listed); }
+  function eventListed(e){ return !!courseInfo(e.course).mainPage || !eventNoPin(e) && (!e.test || !!courseInfo(e.course).listed); }
   function isHomeEvent(e){ return !!e && courseInfo(e.course).group === 'home'; }
   // Opening a home course unlocks the Home courses section, except Demo (playpingolf.com/demo is shown to
   // strangers, so it stays demo-only; phones that already have Home courses still see Demo there).
@@ -2363,7 +2363,7 @@
     var isHome = isHomeEvent;
     var homePhone = false; try { homePhone = localStorage.getItem('pingolf_home') === '1'; } catch(e){}
     homePhone = homePhone || EVENTS.some(function(e){ return unlocksHome(e) && mine.indexOf(e.id) >= 0; });
-    return EVENTS.filter(function(e){ return (eventTakingScores(e) && !eventNoPin(e) && (eventListed(e) || mine.indexOf(e.id) >= 0 || (homePhone && isHome(e)))) || (CURRENT_EVENT && e.id === CURRENT_EVENT.id); });
+    return EVENTS.filter(function(e){ return (eventTakingScores(e) && (!eventNoPin(e) || courseInfo(e.course).mainPage) && (eventListed(e) || mine.indexOf(e.id) >= 0 || (homePhone && isHome(e)))) || (CURRENT_EVENT && e.id === CURRENT_EVENT.id); });
   }
   function courseLabel(e){ var ci = courseInfo(e.course); return ci.menuName || (ci.listed ? e.name : eventTitle(e)); }
   function renderEventPicker(){
@@ -2384,6 +2384,7 @@
     var demo = EVENTS.filter(function(e){ return courseInfo(e.course).demo && eventTakingScores(e); });
     list = list.filter(function(e){ return !courseInfo(e.course).demo; });
     var home = list.filter(isHomeEvent), venues = list.filter(function(e){ return !isHomeEvent(e); });
+    venues.sort(function(a, b){ return !!courseInfo(b.course).mainPage - !!courseInfo(a.course).mainPage; });  // featured event first
     function card(e){
       var ci = courseInfo(e.course), n = (ci.holes || []).length;
       var what = ci.pick ? 'Players pick ' + ci.pick + ' of ' + n + ' machines' : n + ' machine' + (n === 1 ? '' : 's');
@@ -2468,7 +2469,7 @@
     CURRENT_EVENT_LABEL = eventTitle(ev);
     RANK_FINISHED_FIRST = eventRanksFinishedFirst(ev);
     MULTI_CARD = !!ev.multiCard;
-    document.body.classList.toggle('one-spot', !!eventCheckin(ev) || eventNoPin(ev));
+    document.body.classList.toggle('one-spot', !!eventCheckin(ev) || (eventNoPin(ev) && !courseInfo(ev.course).mainPage));
     if (changed) { loadMeFor(ev); applyNoPinUI(); }
     // simple courses (Finance Holiday Party): sign-up is name + PIN only, no email/IFPA fields.
     document.body.classList.toggle('simple-course', !!courseInfo(eventCourse(ev)).simple);

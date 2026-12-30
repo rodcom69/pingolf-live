@@ -631,6 +631,7 @@ function nineFrom(base, picks){
 COURSES['dpc-nye-2026'] = {
   name: 'DPC NYE Pingolf · 10 machines',
   brand: 'DELAWARE PINBALL COLLECTIVE', place: 'Wilmington, DE', mulligans: 1, simple: true,
+  listed: true, mainPage: true,  // Rodney 2026-12-30: on the main-page chooser (no-PIN events are otherwise hidden there)
   holes: [
     ['Harlem Globetrotters On Tour', 'harlem-globetrotters', 90000, '90K', 'GRnwQ-M9R5d'],
     ['Stars', 'stars', 45000, '45K', 'GrXEW-MDEwr'],
@@ -876,7 +877,7 @@ function fmtEventDate(ev){
   return d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric'});
 }
 function eventWhen(ev){ return ev.closesAt ? 'open until ' + fmtClosesAt(ev) : [fmtEventDate(ev), ev.time].filter(Boolean).join(' · '); }
-function eventTitle(ev){ return (ev.test ? '\ud83e\uddea ' : '') + ev.name + (ev.date && !ev.test && !ev.closesAt ? ' — ' + fmtEventDate(ev) : ''); }
+function eventTitle(ev){ return (ev.test && !courseInfo(ev.course).mainPage ? '\ud83e\uddea ' : '') + ev.name + (ev.date && !ev.test && !ev.closesAt ? ' — ' + fmtEventDate(ev) : ''); }
 // Newest first, test events last.
 function sortEvents(list){
   return list.slice().sort(function(a,b){ return (!!a.test - !!b.test) || (b.date || '').localeCompare(a.date || ''); });
