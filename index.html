@@ -560,7 +560,6 @@
       <button class="tab-btn" data-tab="board"><span class="long">Leader</span><span class="short">Board</span><span class="long">board</span></button>
       <button class="tab-btn" data-tab="teams" style="display:none;">Teams</button>
       <button class="tab-btn" data-tab="rules"><span class="long">Objectives</span><span class="short">Targets</span></button>
-      <button class="tab-btn" data-tab="history">History</button>
     </div>
   </div></header>
 
@@ -702,12 +701,6 @@
   <section class="panel" id="panel-teams">
     <div class="team-board" id="teamBoard"></div>
     <div id="tvTeamWrap"></div>
-  </section>
-
-  <section class="panel" id="panel-history">
-    <label class="field-label" for="historyEventSelect">Finished events</label>
-    <select id="historyEventSelect"><option value="">Loading&hellip;</option></select>
-    <div id="historyBoardWrap" style="overflow-x:auto;margin-top:14px;"></div>
   </section>
 
   <div class="overlay" id="overlay" style="display:none;">
@@ -1271,12 +1264,11 @@
   });
   showMe();
 
-  var TAB_NAMES = ['score', 'board', 'teams', 'rules', 'history'];
+  var TAB_NAMES = ['score', 'board', 'teams', 'rules'];
   function activateTab(name){
     if (TAB_NAMES.indexOf(name) === -1) return;
     document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === name); });
     document.querySelectorAll('.panel').forEach(function(p){ p.classList.toggle('active', p.id === 'panel-' + name); });
-    if (name === 'history') loadHistory();
   }
   document.querySelectorAll('.tab-btn').forEach(function(btn){
     btn.addEventListener('click', function(){
@@ -2046,52 +2038,6 @@
     wrap.innerHTML = html || (tvMode ? '<div class="empty-note">Waiting for the first score&hellip;</div>' : '');
   }
 
-  // History: finished (closed) events from the events list.
-  var historyLoaded = {};
-  function loadHistory(){
-    var sel = document.getElementById('historyEventSelect');
-    var done = EVENTS.filter(function(e){ return e.status === 'closed' && (!e.test || (CURRENT_EVENT && e.id === CURRENT_EVENT.id)); });
-    if (!done.length) {
-      sel.innerHTML = '<option value="">No finished events yet</option>';
-      document.getElementById('historyBoardWrap').innerHTML = '';
-      return;
-    }
-    var keep = sel.value;
-    sel.innerHTML = done.map(function(e){
-      return '<option value="' + esc(e.id) + '">' + esc(eventTitle(e)) + '</option>';
-    }).join('');
-    if (keep && done.some(function(e){ return e.id === keep; })) sel.value = keep;
-    renderHistoryBoard(sel.value);
-  }
-  // A past event's board uses that event's own settings (cards, ranking, closed holes), not the shown event's.
-  function historyBoard(ev, list){
-    var keepMulti = MULTI_CARD, keepRank = RANK_FINISHED_FIRST;
-    MULTI_CARD = !!ev.multiCard; RANK_FINISHED_FIRST = eventRanksFinishedFirst(ev);
-    try {
-      return buildBoardHtml(list, courseHoles(ev.course), ev.removedHoles || [], ev.closedHoles || [], ev.hiddenPlayers || [], eventMulligans(ev), coursePick(ev.course));
-    } finally { MULTI_CARD = keepMulti; RANK_FINISHED_FIRST = keepRank; }
-  }
-  function renderHistoryBoard(eventId){
-    var ev = EVENTS.find(function(e){ return e.id === eventId; });
-    var wrap = document.getElementById('historyBoardWrap');
-    if (!ev) { wrap.innerHTML = ''; return; }
-    var show = function(list){
-      if (document.getElementById('historyEventSelect').value !== eventId) return;
-      var where = [ev.location, eventWhen(ev)].filter(Boolean).join(' \u00b7 ');
-      wrap.innerHTML = (where ? '<div class="sub" style="margin:8px 0;">' + esc(where) + '</div>' : '') +
-        (historyBoard(ev, list) || '<div class="empty-note">No scores in this event.</div>');
-    };
-    if (historyLoaded[eventId]) { show(historyLoaded[eventId]); return; }
-    wrap.innerHTML = '<div class="empty-note">Loading&hellip;</div>';
-    db.collection('attempts').where('eventId', '==', eventId).get().then(function(snap){
-      historyLoaded[eventId] = snap.docs.map(function(d){ var a = d.data(); a.id = d.id; return a; }).filter(function(a){ return !a.void; });
-      show(historyLoaded[eventId]);
-    }).catch(function(err){ wrap.innerHTML = '<div class="empty-note">Could not load (' + esc(err.message) + ').</div>'; });
-  }
-  document.getElementById('historyEventSelect').addEventListener('change', function(){
-    renderHistoryBoard(this.value);
-  });
-
   // #tvteams: team results as a big TV table (same styles as the #tv player board).
   function renderTvTeams(ranked, places, nm){
     var wrap = document.getElementById('tvTeamWrap');
@@ -2583,7 +2529,6 @@
     // so plain playpingolf.com goes back to it next time.
     selectEvent(ev.id, !!((linkedEventId && ev.id === linkedEventId) || (homeLink && isHomeEvent(ev))) && eventTakingScores(ev));
     homeLink = false;
-    if (document.getElementById('panel-history').classList.contains('active')) loadHistory();
   }, function(err){
     setConnNote("Can't reach the scoreboard (" + err.message + '). Reload to try again.', true);
   });
