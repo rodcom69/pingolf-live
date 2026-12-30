@@ -413,6 +413,8 @@
     // Organizer-only tools.
     ['emailCard', 'moveCard', 'locPinCard', 'evTestWrap'].forEach(function(id){ $(id).hidden = true; });
     $('buildCard').hidden = !VENUE_MACHINES[LOC];
+    // DPC (Rodney 2026-12-30): the organizer running the party sees no "More tools" box at all.
+    if (LOC === 'dpc') $('toolsBox').hidden = true;
   }
   try { var saved = sessionStorage.getItem(PIN_KEY); if (saved) tryPin(saved); } catch(e){}
 
