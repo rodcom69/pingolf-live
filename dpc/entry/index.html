@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DPC Paper Card Entry</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{font-family:system-ui,-apple-system,sans-serif;background:#f3f1e4;color:#1c1b14;padding:14px 12px 40px}
+  main{max-width:560px;margin:0 auto}
+  header{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  header img{width:72px;height:72px;border-radius:10px;background:#fff}
+  h1{font-size:21px;line-height:1.15} header p{font-size:13px;color:#6b6650}
+  .box{background:#fff;border:1px solid #ddd8c2;border-radius:12px;padding:12px;margin-bottom:10px}
+  label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+  input{width:100%;font-size:20px;padding:12px;border:2px solid #176b3c;border-radius:10px}
+  .row{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #eee9d6}
+  .row:first-child{border-top:0}
+  .mc{flex:1;min-width:0;font-weight:700;font-size:15px;line-height:1.2} .mc small{display:block;font-weight:500;color:#6b6650;font-size:12px}
+  .row button{width:46px;height:46px;flex:none;font-size:19px;font-weight:800;border:1.5px solid #bbb59c;border-radius:50%;background:#fff;color:#1c1b14}
+  .row button[aria-pressed="true"]{background:#176b3c;border-color:#176b3c;color:#fff}
+  .total{display:flex;justify-content:space-between;font-size:20px;font-weight:800;margin-bottom:10px}
+  .save{width:100%;font-size:19px;font-weight:800;padding:15px;border:0;border-radius:10px;background:#176b3c;color:#fff}
+  .save:disabled{opacity:.45}
+  #msg{font-weight:700;margin-top:10px;line-height:1.4} #msg.bad{color:#a32d22} #msg.good{color:#176b3c}
+  #undo{margin-top:10px;font-size:15px;padding:10px 14px;border:1.5px solid #a32d22;color:#a32d22;background:#fff;border-radius:10px}
+  .hint{font-size:13px;color:#6b6650;margin-top:8px;line-height:1.4}
+  @media (max-width:390px){ .row button{width:40px;height:40px;font-size:17px} .row{gap:5px} .mc{font-size:14px} }
+</style></head><body><main>
+  <header><img src="/img/dpc-logo.jpg" alt="Delaware Pinball Collective">
+    <div><h1>Paper card entry</h1><p>DPC NYE Pingolf · tap the circled number for each game</p></div></header>
+  <div class="box"><label for="name">Player: first name + last initial</label>
+    <input id="name" placeholder="e.g. Pat S." autocomplete="off" autocapitalize="words" maxlength="40"></div>
+  <div class="box" id="holes"></div>
+  <div class="box">
+    <div class="total"><span id="count">0 of 10 games</span><span>Total <span id="total">0</span></span></div>
+    <button type="button" class="save" id="save" disabled>Save card</button>
+    <p id="msg" role="status"></p>
+    <button type="button" id="undo" hidden>Undo that card</button>
+    <p class="hint">4 means they missed the target. Saved cards show on the TV leaderboard right away.</p>
+  </div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+<script src="/course.js?v=20261230g"></script>
+<script>
+(function(){
+  var EVENT = 'dpc', holes = COURSES['dpc-nye-2026'].holes, picks = {}, label = '', busy = false, lastIds = [], undoTimer;
+  firebase.initializeApp(firebaseConfig);
+  var db = firebase.firestore();
+  var $ = function(id){ return document.getElementById(id); };
+  db.collection('events').doc(EVENT).get().then(function(d){ if (d.exists) label = eventTitle(Object.assign({id: EVENT}, d.data())); });
+
+  function say(text, kind){ $('msg').textContent = text; $('msg').className = kind || ''; }
+  // "pat smith" -> "Pat S.", the same way the player page does it.
+  function cleanName(raw){
+    var p = String(raw || '').trim().replace(/[^A-Za-z\u00C0-\u024F'\- .]/g, '').split(/\s+/).filter(Boolean);
+    if (p.length < 2) return '';
+    return (p[0].charAt(0).toUpperCase() + p[0].slice(1).toLowerCase() + ' ' + p[p.length-1].charAt(0).toUpperCase() + '.').slice(0, 40);
+  }
+  function refresh(){
+    var keys = Object.keys(picks), total = keys.reduce(function(s, k){ return s + picks[k]; }, 0);
+    $('count').textContent = keys.length + ' of ' + holes.length + ' games';
+    $('total').textContent = total;
+    $('save').disabled = busy || keys.length < holes.length || !cleanName($('name').value);
+  }
+  holes.forEach(function(h){
+    var row = document.createElement('div'); row.className = 'row';
+    var mc = document.createElement('div'); mc.className = 'mc';
+    mc.textContent = h.n + '. ' + h.name.replace(/ \(.*\)| On Tour/g, '');
+    var t = document.createElement('small'); t.textContent = h.target.toLocaleString('en-US'); mc.appendChild(t);
+    row.appendChild(mc);
+    [1,2,3,4].forEach(function(n){
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = n;
+      b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'Game ' + h.n + ': ' + n);
+      b.addEventListener('click', function(){
+        picks[h.n] = n;
+        row.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        refresh();
+      });
+      row.appendChild(b);
+    });
+    $('holes').appendChild(row);
+  });
+  $('name').addEventListener('input', refresh);
+  $('name').addEventListener('blur', function(){ var n = cleanName(this.value); if (n) this.value = n; });
+
+  function clearForm(){
+    picks = {}; $('name').value = '';
+    document.querySelectorAll('.row button').forEach(function(x){ x.setAttribute('aria-pressed', 'false'); });
+    refresh();
+  }
+
+  var confirmedDup = '';
+  $('save').addEventListener('click', function(){
+    var name = cleanName($('name').value);
+    if (!name || busy) return;
+    var key = noPinKey(EVENT, name);
+    var sig = key + ':' + holes.map(function(h){ return picks[h.n]; }).join('');
+    busy = true; refresh(); $('undo').hidden = true; say('Saving…');
+    db.collection('attempts').where('eventId', '==', EVENT).get({source: 'server'}).then(function(snap){
+      var cards = {}, last = 0;
+      snap.forEach(function(d){
+        var a = d.data(); if (a.playerKey !== key || a.void) return;
+        var c = a.card || 1; last = Math.max(last, c);
+        (cards[c] = cards[c] || {})[a.hole] = a.strokes;
+      });
+      var same = Object.keys(cards).some(function(c){ return key + ':' + holes.map(function(h){ return cards[c][h.n]; }).join('') === sig; });
+      if (same && confirmedDup !== sig) {
+        confirmedDup = sig; busy = false; refresh();
+        say(name + ' already has a card with exactly these scores. Tap Save card again only if this is a second card.', 'bad');
+        return;
+      }
+      var card = last + 1, batch = db.batch(), now = Date.now(), ids = [], total = 0;
+      holes.forEach(function(h){
+        var n = picks[h.n], ref = db.collection('attempts').doc();
+        var data = {playerKey: key, playerName: name, hole: h.n, holeName: h.name, target: h.target, strokes: n,
+                    method: n <= 3 ? 'ball' : 'chart', eventId: EVENT, eventLabel: label, ts: now, card: card};
+        if (n <= 3) data.ball = n; else data.rawScore = 0;
+        total += n; ids.push(ref.id); batch.set(ref, data);
+      });
+      var slow = setTimeout(function(){ say('Still sending. Check the Wi-Fi and keep this page open.', 'bad'); }, 8000);
+      return batch.commit().then(function(){
+        clearTimeout(slow); busy = false; confirmedDup = ''; lastIds = ids; clearForm();
+        say('Saved: ' + name + ', ' + total + (card > 1 ? ' (card ' + card + ')' : '') + '. Ready for the next card.', 'good');
+        $('undo').hidden = false;
+        clearTimeout(undoTimer); undoTimer = setTimeout(function(){ $('undo').hidden = true; }, 110000);
+      }, function(err){ clearTimeout(slow); throw err; });
+    }).catch(function(){
+      busy = false; refresh();
+      say('NOT saved. Check the Wi-Fi and tap Save card again.', 'bad');
+    });
+  });
+
+  // Undo is only allowed for 2 minutes after saving (database rule).
+  $('undo').addEventListener('click', function(){
+    var batch = db.batch();
+    lastIds.forEach(function(id){ batch.delete(db.collection('attempts').doc(id)); });
+    $('undo').hidden = true; say('Removing…');
+    batch.commit().then(function(){ say('That card was removed.', 'good'); },
+                        function(){ say('Could not remove it. Ask Rodney to fix it.', 'bad'); });
+  });
+})();
+</script>
+</body></html>
