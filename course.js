@@ -862,6 +862,10 @@ function teamScores(teams, resByKey){
 }
 var EVENT_NO_PIN = {'finance': true, 'dpc': true};  // dpc: Rodney 2026-12-18, NYE like the Finance party: one link, name and go
 function eventNoPin(ev){ return !!(ev && EVENT_NO_PIN[ev.id]); }
+// One round per player (Rodney 2026-12-30, DPC NYE): no second card, even if the event is set to Multiple cards.
+// firestore.rules (isOpenPlayWrite) enforces the same; keep the two in step.
+var EVENT_ONE_ROUND = {'dpc': true};
+function eventOneRound(ev){ return !!(ev && EVENT_ONE_ROUND[ev.id]); }
 function noPinKey(eventId, name){ return eventId + '~' + playerKey(name); }
 function eventCheckin(ev){ return (ev && EVENT_CHECKIN[ev.id]) || null; }
 function checkinId(eventId, key){ return eventId + '__' + key; }

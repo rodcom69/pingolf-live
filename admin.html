@@ -335,7 +335,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
-<script src="course.js?v=20261230d-12-29c"></script>
+<script src="course.js?v=20261230e"></script>
 <script src="objectives.js?v=2026-12-13h"></script>
 <script>
 (function(){
@@ -856,7 +856,7 @@
     $('moveCard').hidden = !!LOC || !attempts.length || !$('moveTo').options.length;
     var byPlayer = {}, hasScores = {};
     // Multi-card events (Practice Open): each card is its own row, "Name · Card N".
-    var multi = !!currentEvent.multiCard;
+    var multi = !!currentEvent.multiCard && !eventOneRound(currentEvent);
     attempts.forEach(function(a){
       var card = multi ? (a.card || 1) : 1;
       var rk = multi ? a.playerKey + '#' + card : a.playerKey;
@@ -1128,7 +1128,7 @@
         eventId: currentEvent.id, eventLabel: currentEvent.stray ? currentEvent.id : eventTitle(currentEvent), ts: Date.now()
       }, fields);
       if (s.mode === 'addMull') data.mulligan = true;
-      if (currentEvent.multiCard) data.card = s.player ? (s.player.card || 1) : 1;
+      if (currentEvent.multiCard && !eventOneRound(currentEvent)) data.card = s.player ? (s.player.card || 1) : 1;
     }
     closeSheet();
     adminBatch(function(batch, stamp){

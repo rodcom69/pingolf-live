@@ -754,7 +754,7 @@
 <!-- Firebase (compat SDK: plain script-tag API, no bundler needed) -->
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
-<script src="course.js?v=20261230d-12-29c"></script>
+<script src="course.js?v=20261230e"></script>
 <script src="objectives.js?v=2026-12-13h"></script>
 
 <script>
@@ -2210,8 +2210,9 @@
       '<div class="obj-ranges">' + rangeHtml + '</div>' +
       '</div>';
   }).join('');
-  document.getElementById('rulesNoteShort').textContent = rulesText(HOLES);
-  document.getElementById('rulesNoteFull').textContent = rulesText(HOLES);
+  var rules = (eventOneRound(CURRENT_EVENT) ? 'One round per player. ' : '') + rulesText(HOLES);
+  document.getElementById('rulesNoteShort').textContent = rules;
+  document.getElementById('rulesNoteFull').textContent = rules;
   document.getElementById('tourneyRules').hidden = !(CURRENT_EVENT && CURRENT_EVENT.id === 'xgolf-2026-12-12');
   }
   renderObjectives();
@@ -2380,6 +2381,11 @@
       note.innerHTML = '<b>' + esc(ev.closesAt ? 'Open until ' + fmtClosesAt(ev) : 'Now open') + '</b>' + esc(ev.note);
       return;
     }
+    if (eventOneRound(ev) && eventTakingScores(ev)) {
+      note.hidden = false;
+      note.innerHTML = '<b>One round per player</b>' + esc('You get one card, and your first score on each hole stands.');
+      return;
+    }
     if (!ev || eventTakingScores(ev)) { note.hidden = true; return; }
     note.hidden = false;
     if (ev.status === 'open' && eventNotStarted(ev)) {
@@ -2414,7 +2420,7 @@
     hideChooser();
     CURRENT_EVENT_LABEL = eventTitle(ev);
     RANK_FINISHED_FIRST = eventRanksFinishedFirst(ev);
-    MULTI_CARD = !!ev.multiCard;
+    MULTI_CARD = !!ev.multiCard && !eventOneRound(ev);
     document.body.classList.toggle('one-spot', !!eventCheckin(ev) || (eventNoPin(ev) && !courseInfo(ev.course).mainPage));
     if (changed) { loadMeFor(ev); applyNoPinUI(); }
     // simple courses (Finance Holiday Party): sign-up is name + PIN only, no email/IFPA fields.
