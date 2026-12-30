@@ -630,7 +630,7 @@ function nineFrom(base, picks){
 // miss the target = 4 (`miss: 4` on the hole; no final score asked). Medieval Madness and Dirty Harry aren't in dpc-2026.
 COURSES['dpc-nye-2026'] = {
   name: 'DPC NYE Pingolf · 10 machines',
-  brand: 'DELAWARE PINBALL COLLECTIVE', place: 'Wilmington, DE', mulligans: 1, simple: true,
+  brand: 'DELAWARE PINBALL COLLECTIVE', place: 'Wilmington, DE', mulligans: 0, simple: true,  // no mulligan (Rodney 2026-12-30)
   listed: true, mainPage: true,  // Rodney 2026-12-30: on the main-page chooser (no-PIN events are otherwise hidden there)
   holes: [
     ['Harlem Globetrotters On Tour', 'harlem-globetrotters', 90000, '90K', 'GRnwQ-M9R5d'],
