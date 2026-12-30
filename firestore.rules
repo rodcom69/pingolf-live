@@ -108,7 +108,6 @@ service cloud.firestore {
       return hasValidShape(d)
         && d.eventId in ['finance', 'dpc']
         && d.playerKey.matches('^' + d.eventId + '~.+')
-        && (d.eventId != 'dpc' || d.get('card', 1) == 1)  // DPC NYE: one round per player (course.js EVENT_ONE_ROUND)
         && !('void' in d) && !('unlockId' in d) && !('editedByAdmin' in d) && !('proof' in d)
         && eventAccepts(d);
     }
