@@ -136,7 +136,7 @@
     </div>
   </div>
 </div>
-<script src="course.js?v=20261229-12-29c"></script>
+<script src="course.js?v=20261230-12-29c"></script>
 <script src="objectives.js?v=2026-12-13h"></script>
 <script>
 (function(){
@@ -206,6 +206,25 @@
   var mr = '';
   for (var i = 1; i <= MAX_MULLIGANS; i++) mr += '<tr><td class="n">' + i + '</td><td class="w"></td><td style="width:50px"></td><td class="balls">1 2 3</td><td class="w"></td><td class="s"></td></tr>';
   document.getElementById('mullRows').innerHTML = mr;
+
+  // 4-max courses (`miss` on every hole, DPC NYE): no score bands, a miss is a flat number.
+  if (holes.length && holes[0].miss) {
+    var miss = holes[0].miss;
+    var short = 'Hit the target on ball 1, 2 or 3 and that\'s your strokes. Miss it and you score ' + miss + ' (the max). ';
+    document.getElementById('rules').textContent = short + 'Par ' + PAR + ' per hole, ' + (PAR * k) + ' total. Lowest total wins. ' +
+      (MAX_MULLIGANS ? 'After all ' + n + ' holes you get ' + mulliganWord(MAX_MULLIGANS) + '; it replaces that hole only if it\'s better.' : '');
+    document.querySelector('table.big thead tr').innerHTML = '<th>Hole</th><th class="mach">Machine</th><th>Target<small>1&ndash;3 strokes</small></th><th>' + miss + ' strokes</th>';
+    document.getElementById('rows').innerHTML = holes.map(function(h){
+      return '<tr><td class="n">' + h.n + '</td><td class="mach">' + esc(h.name) + '</td><td class="tgt">' + fmtNum(h.target) + '</td><td>missed</td></tr>';
+    }).join('');
+    document.getElementById('cards').innerHTML = holes.map(function(h){
+      return '<section class="card"><p class="hole">Hole ' + h.n + '</p><h2>' + esc(h.name) + '</h2><p class="target">Target <b>' + fmtNum(h.target) + '</b></p>' +
+        '<table class="ct"><thead><tr><th>Strokes</th><th>How</th></tr></thead><tbody>' +
+        [1, 2, 3].map(function(s){ return '<tr class="hit"><td class="s">' + s + '</td><td>Hit it on ball ' + s + '</td></tr>'; }).join('') +
+        '<tr><td class="s">' + miss + '</td><td>Missed the target</td></tr></tbody></table></section>';
+    }).join('');
+    document.getElementById('paperRules').textContent = 'Hit the target on ball 1, 2 or 3: circle that ball, and that\'s your strokes. Missed? Write ' + miss + '. Par ' + PAR + ' per hole. Give this card to the organizer to enter in the app.';
+  }
 
   var btns = document.querySelectorAll('[data-m]');
   btns.forEach(function(b){

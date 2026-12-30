@@ -626,15 +626,23 @@ function nineFrom(base, picks){
     return o;
   });
 }
-// DPC NYE: EM, '70s SS, '79, '84, '93 DMD, '96 Sega, boutique JJP, modern Stern, newest Stern (Fallout = DPC's most played).
+// DPC NYE (Rodney 2026-12-30): Rodney's 10 machines and targets, in the order given. 4 max: ball 1/2/3 = 1/2/3 strokes,
+// miss the target = 4 (`miss: 4` on the hole; no final score asked). Medieval Madness and Dirty Harry aren't in dpc-2026.
 COURSES['dpc-nye-2026'] = {
-  name: 'DPC NYE Pingolf · 9 machines',
+  name: 'DPC NYE Pingolf · 10 machines',
   brand: 'DELAWARE PINBALL COLLECTIVE', place: 'Wilmington, DE', mulligans: 1, simple: true,
-  holes: nineFrom('dpc-2026', [
-    ['Wizard!'], ['Eight Ball'], ['Star Trek (Bally 1979)', 150000, '150K'], ['Space Shuttle'],
-    ['White Water', 40000000, '40M'], ['Twister', 100000000, '100M'], ['Dialed In! (LE)', 40000000, '40M'],
-    ['Godzilla (Premium)', 150000000, '150M'], ['Fallout (Premium)', 60000000, '60M']
-  ])
+  holes: [
+    ['Harlem Globetrotters On Tour', 'harlem-globetrotters', 90000, '90K', 'GRnwQ-M9R5d'],
+    ['Stars', 'stars', 45000, '45K', 'GrXEW-MDEwr'],
+    ['Medieval Madness', 'medieval-madness', 5000000, '5M', 'G5pe4-MrRrv'],
+    ['Big Hit', 'big-hit', 35000, '35K', 'GRLJp-MDRxv'],
+    ['Firepower', 'pc-firepower', 80000, '80K', 'G5VDd-MJpqO'],
+    ['Harry Potter (Arcade Edition)', 'pc-harry-potter', 25000000, '25M', 'GWyBj-MdEbK-A9dEy'],
+    ['Future Spa', 'future-spa', 60000, '60K', 'G5Dbo-M3dv6'],
+    ['Dirty Harry', 'dirty-harry', 150000000, '150M', 'GrJ2Z-M61Xd'],
+    ['Sinbad', 'sinbad', 70000, '70K', 'G4xqN-MD1Rj'],
+    ['Pokémon (Premium)', 'pokemon', 25000000, '25M', 'GV8wB-MRjKd-AOVy7']
+  ].map(function(m, i){ return {n: i + 1, name: m[0], img: m[1], target: m[2], label: m[3], opdb: m[4], miss: 4}; })
 };
 // Pinball Gallery Demo: EM, '79, '82, '89, '92, '94, boutique JJP, modern Stern, modern Spooky. Skips machines that were
 // down or beat up for the Finance party (Addams Family, Seawitch, Taxi) and Fish Tales (in the back).
@@ -886,6 +894,8 @@ function rulesText(holes){
     : !MAX_MULLIGANS ? 'Play all ' + n + ' holes. No mulligans: your first score on each hole stands.'
     : 'Play all ' + n + ' holes. Once all ' + n + ' are done, you get ' + mulliganWord(MAX_MULLIGANS) + ': pick any game, play it again, and enter the score. It replaces that hole on your card only if it\'s better.' + (MAX_MULLIGANS > 1 ? ' Each mulligan must be a different game.' : '');
   var five = holes.filter(function(h){ return holeBalls(h) === 5; }).map(function(h){ return h.name; });
+  if (holes.length && holes[0].miss) return 'Hit the target on ball 1, 2, or 3 — that\'s your stroke count for the hole (1, 2, or 3). Miss it and you score ' + holes[0].miss + ' (the max). ' +
+    playPart + ' Par is 3 per hole (' + (PAR * k) + ' total). Lowest total wins. ' + TIEBREAK_TEXT;
   return 'Hit the target on ball 1, 2, or 3 — that\'s your stroke count for the hole (1, 2, or 3). Short of target after 3 balls? Enter your final score and strokes (4–8) are looked up automatically. ' +
     (five.length ? listWords(five) + (five.length > 1 ? ' are 5-ball games' : ' is a 5-ball game') + ': hit the target on ball 4 = 4 strokes, ball 5 = 5; still short after 5 balls = 6–8 strokes. ' : '') +
     playPart + ' Par is 3 per hole (' + (PAR * k) + ' total). Lowest total wins. ' + TIEBREAK_TEXT;
@@ -925,7 +935,8 @@ function esc(v){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
   });
 }
-function attemptScoreLabel(a){ return a.method === 'ball' ? ('Ball ' + a.ball) : (a.strokes === GOAL_MISS ? 'Not done' : fmtNum(a.rawScore)); }
+// Holes with `miss` (DPC NYE: 4 max) save a flat miss as a chart entry with rawScore 0.
+function attemptScoreLabel(a){ return a.method === 'ball' ? ('Ball ' + a.ball) : (a.strokes === GOAL_MISS ? 'Not done' : !a.rawScore && a.strokes === 4 ? 'Missed' : fmtNum(a.rawScore)); }
 function playerKey(name){ return name.trim().toLowerCase(); }
 // Work out which entry counts on each hole. Each hole has one regular entry
 // (the newest, if a double-tap ever saved two). Mulligans are extra entries,
