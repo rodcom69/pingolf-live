@@ -636,7 +636,7 @@ COURSES['dpc-nye-2026'] = {
     ['Stars', 'stars', 45000, '45K', 'GrXEW-MDEwr'],
     ['Medieval Madness', 'medieval-madness', 5000000, '5M', 'G5pe4-MrRrv'],
     ['Big Hit', 'big-hit', 35000, '35K', 'GRLJp-MDRxv'],
-    ['Firepower', 'pc-firepower', 80000, '80K', 'G5VDd-MJpqO'],
+    ['Foo Fighters (Pro)', 'foo-fighters-pro', 30000000, '30M', 'GpeoL-MyNPq'],
     ['Harry Potter (Arcade Edition)', 'pc-harry-potter', 25000000, '25M', 'GWyBj-MdEbK-A9dEy'],
     ['Future Spa', 'future-spa', 60000, '60K', 'G5Dbo-M3dv6'],
     ['Dirty Harry', 'dirty-harry', 150000000, '150M', 'GrJ2Z-M61Xd'],
