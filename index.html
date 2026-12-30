@@ -496,6 +496,11 @@
   body.tv-mode .brand-row h1{font-size:clamp(28px,4.6vw,64px);color:#f2eddd;}
   body.tv-mode .brand-row .place{font-size:clamp(13px,1.6vw,22px);color:#b8ab86;}
   body.tv-mode .brand-row:has(.brand-logo) .place{display:none;}  /* the line under the logo already names the town */
+  /* a course logo sits centered; the line under it already names the town */
+  body:not(.tv-mode) .brand-row:has(.brand-logo){justify-content:center;}
+  body:not(.tv-mode) .brand-row:has(.brand-logo) .place{display:none;}
+  body:not(.tv-mode) .brand-row:has(.brand-logo) h1{margin:0 auto;}
+  body:not(.tv-mode) header.top .inner:has(.brand-logo) .sub{text-align:center;}
   body.tv-mode .sub{font-size:clamp(11px,1.3vw,18px);color:#b8ab86;}
   body.tv-mode .tabs{display:none;}
   body.tv-mode #panel-score{display:none !important;}
