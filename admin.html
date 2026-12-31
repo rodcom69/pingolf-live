@@ -503,7 +503,8 @@
     }, function(err){ setStatus('Check-in list: ' + err.message, 'err'); });
     if (unsub) unsub();
     unsub = db.collection('attempts').where('eventId', '==', ev.id).onSnapshot(function(snap){
-      attempts = snap.docs.map(function(d){ var a = d.data(); a.id = d.id; return a; });
+      attempts = snap.docs.map(function(d){ var a = d.data(); a.id = d.id; return a; })
+        .filter(function(a){ return !(a.eventId === 'dpc' && a.hole >= 51); });  // DPC NYE playoff records (dpc/playoff)
       render();
     }, function(err){ setStatus('Lost connection (' + err.message + ')', 'err'); });
   }

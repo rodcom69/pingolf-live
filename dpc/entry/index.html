@@ -99,7 +99,7 @@
     db.collection('attempts').where('eventId', '==', EVENT).get({source: 'server'}).then(function(snap){
       var cards = {}, last = 0;
       snap.forEach(function(d){
-        var a = d.data(); if (a.playerKey !== key || a.void) return;
+        var a = d.data(); if (a.playerKey !== key || a.void || a.hole >= 51) return;  // 51+ = playoff
         var c = a.card || 1; last = Math.max(last, c);
         (cards[c] = cards[c] || {})[a.hole] = a.strokes;
       });

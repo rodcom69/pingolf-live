@@ -679,6 +679,7 @@
     </div>
     <div class="closed-banner" id="closedBanner" hidden></div>
     <div class="team-board" id="otLeader" hidden></div>
+    <div id="dpcPlayoff" hidden></div>
     <div id="tvBoardWrap" style="overflow-x:auto;"></div>
     <div class="lb-hint" id="lbHint"></div>
     <div class="lb-legend" id="lbLegend"></div>
@@ -761,6 +762,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
 <script src="course.js?v=20261230g"></script>
+<script src="/dpc/playoff/playoff.js?v=1"></script>
 <script src="objectives.js?v=2026-12-13h"></script>
 
 <script>
@@ -2247,7 +2249,11 @@
         var data = d.data() || {};
         data.id = d.id;
         return data;
-      }).filter(function(a){ return !a.void; });
+      });
+      // DPC NYE playoff records (hole 51+) feed only the playoff box, never cards or the board.
+      var poBox = document.getElementById('dpcPlayoff');
+      if (poBox) drawPlayoffBox(poBox, forEvent === 'dpc' ? playoffState(allAttempts) : [], document.body.classList.contains('tv-mode'));
+      allAttempts = allAttempts.filter(function(a){ return !a.void && !isPlayoffRecord(a); });
       renderAll();
     }, function(err){
       setConnNote('Lost the connection to the scoreboard (' + err.message + '). Reload the page.', true, 'conn');
