@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DPC NYE Playoff</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{font-family:system-ui,-apple-system,sans-serif;background:#f3f1e4;color:#1c1b14;padding:14px 12px 40px}
+  main{max-width:560px;margin:0 auto}
+  header{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  header img{width:72px;height:72px;border-radius:10px;background:#fff}
+  h1{font-size:22px;line-height:1.15} header p{font-size:13px;color:#6b6650}
+  .box{background:#fff;border:1px solid #ddd8c2;border-radius:12px;padding:12px;margin-bottom:10px}
+  .add{display:flex;gap:8px}
+  input{flex:1;min-width:0;font-size:18px;padding:11px;border:2px solid #176b3c;border-radius:10px}
+  button{font:inherit;font-weight:800;border:1.5px solid #bbb59c;background:#fff;color:#1c1b14;border-radius:10px;padding:10px 14px}
+  .go{background:#176b3c;border-color:#176b3c;color:#fff}
+  .top{display:flex;justify-content:space-between;align-items:baseline;font-size:20px;font-weight:800;margin-bottom:6px;gap:8px}
+  .top small{font-size:13px;font-weight:600;color:#6b6650}
+  .row{display:flex;align-items:center;gap:6px;padding:7px 0;border-top:1px solid #eee9d6}
+  .mc{flex:1;min-width:0;font-weight:700;font-size:15px;line-height:1.2} .mc small{display:block;font-weight:500;color:#6b6650;font-size:12px}
+  .row button{width:44px;height:44px;flex:none;padding:0;border-radius:50%;font-size:18px}
+  .row button[aria-pressed="true"]{background:#176b3c;border-color:#176b3c;color:#fff}
+  .lead{border:2.5px solid #d9a441;background:#fffaf0}
+  #banner{font-weight:800;text-align:center;font-size:18px;margin:4px 0 10px}
+  .hint{font-size:13px;color:#6b6650;line-height:1.45;margin-top:8px}
+  .rm{font-size:12px;padding:5px 9px;color:#a32d22}
+  #reset{width:100%;color:#a32d22;border-color:#a32d22;margin-top:6px}
+</style></head><body><main>
+  <header><img src="/img/dpc-logo.jpg" alt="Delaware Pinball Collective">
+    <div><h1>NYE Playoff</h1><p>3 holes · lowest total wins</p></div></header>
+  <div class="box">
+    <form class="add" id="form"><input id="name" placeholder="Add player name" autocomplete="off" autocapitalize="words" maxlength="30"><button class="go">Add</button></form>
+    <p class="hint">Tap 1, 2 or 3 for the ball that reached the target. Tap 4 if they missed. Scores are kept on this phone only.</p>
+  </div>
+  <p id="banner" role="status"></p>
+  <div id="players"></div>
+  <button type="button" id="reset" hidden>Clear the playoff</button>
+</main>
+<script>
+(function(){
+  var HOLES = [{name: 'Big Hit', target: '35,000'}, {name: 'Stars', target: '45,000'}, {name: 'Medieval Madness', target: '5,000,000'}];
+  var KEY = 'dpc-nye-playoff', players = [], armed = null;
+  try { players = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+  var $ = function(id){ return document.getElementById(id); };
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(players)); } catch (e) {} }
+  function total(p){ return p.s.reduce(function(a, n){ return a + (n || 0); }, 0); }
+  function thru(p){ return p.s.filter(Boolean).length; }
+  // Two taps for anything that throws scores away.
+  function twoTap(btn, id, ask, act){
+    btn.textContent = armed === id ? ask : btn.textContent;
+    btn.onclick = function(){
+      if (armed === id) { armed = null; act(); save(); }
+      else { armed = id; setTimeout(function(){ if (armed === id) { armed = null; render(); } }, 4000); }
+      render();
+    };
+  }
+  function render(){
+    var box = $('players'); box.textContent = '';
+    var done = players.length > 0 && players.every(function(p){ return thru(p) === HOLES.length; });
+    var list = players.slice();
+    if (done) list.sort(function(a, b){ return total(a) - total(b); });  // re-order only at the end, so rows don't jump while tapping
+    var best = done ? total(list[0]) : null;
+    var winners = done ? list.filter(function(p){ return total(p) === best; }) : [];
+    $('banner').textContent = !done ? '' : winners.length === 1 ? '🏆 ' + winners[0].n + ' wins with ' + best
+      : 'Tie at ' + best + ': ' + winners.map(function(p){ return p.n; }).join(' and ');
+    list.forEach(function(p){
+      var card = el('div', 'box' + (winners.indexOf(p) >= 0 ? ' lead' : ''));
+      var top = el('div', 'top'); top.appendChild(el('span', '', p.n));
+      var right = el('span', '', String(total(p)) + ' '); right.appendChild(el('small', '', thru(p) + ' of ' + HOLES.length));
+      top.appendChild(right); card.appendChild(top);
+      HOLES.forEach(function(h, i){
+        var row = el('div', 'row'), mc = el('div', 'mc', (i + 1) + '. ' + h.name);
+        mc.appendChild(el('small', '', h.target)); row.appendChild(mc);
+        [1, 2, 3, 4].forEach(function(n){
+          var b = el('button', '', n); b.type = 'button';
+          b.setAttribute('aria-pressed', p.s[i] === n ? 'true' : 'false');
+          b.setAttribute('aria-label', p.n + ', ' + h.name + ': ' + n);
+          b.onclick = function(){ p.s[i] = p.s[i] === n ? 0 : n; save(); render(); };
+          row.appendChild(b);
+        });
+        card.appendChild(row);
+      });
+      var rm = el('button', 'rm', 'Remove'); rm.type = 'button';
+      twoTap(rm, p, 'Tap again to remove', function(){ players.splice(players.indexOf(p), 1); });
+      card.appendChild(rm); box.appendChild(card);
+    });
+    var r = $('reset'); r.hidden = !players.length; r.textContent = 'Clear the playoff';
+    twoTap(r, 'all', 'Tap again to clear everyone', function(){ players = []; });
+  }
+  $('form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var n = $('name').value.trim().replace(/\s+/g, ' ');
+    if (!n) return;
+    players.push({n: n, s: [0, 0, 0]}); $('name').value = ''; save(); render();
+  });
+  render();
+})();
+</script>
+</body></html>
