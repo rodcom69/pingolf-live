@@ -644,7 +644,9 @@ COURSES['dpc-nye-2026'] = {
     ['Dirty Harry', 'dirty-harry', 150000000, '150M', 'GrJ2Z-M61Xd'],
     ['Sinbad', 'sinbad', 70000, '70K', 'G4xqN-MD1Rj'],
     ['Pokémon (Premium)', 'pokemon', 25000000, '25M', 'GV8wB-MRjKd-AOVy7']
-  ].map(function(m, i){ return {n: i + 1, name: m[0], img: m[1], target: m[2], label: m[3], opdb: m[4], miss: 4}; })
+  ].map(function(m, i){ return {n: i + 1, name: m[0], img: m[1], target: m[2], label: m[3], opdb: m[4], miss: 4,
+    // short = the name shown on the leaderboard (Rodney 2026-12-31)
+    short: ['Globetrotters', 'Stars', 'Medieval', 'Big Hit', 'Foo Fighters', 'Harry Potter', 'Eight Ball', 'Dirty Harry', 'Sinbad', 'Pokémon'][i]}; })
 };
 // Pinball Gallery Demo: EM, '79, '82, '89, '92, '94, boutique JJP, modern Stern, modern Spooky. Skips machines that were
 // down or beat up for the Finance party (Addams Family, Seawitch, Taxi) and Fish Tales (in the back).

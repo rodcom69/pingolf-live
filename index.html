@@ -401,6 +401,13 @@
   .tv-board .tv-members{display:block;font-weight:500;font-size:clamp(11px,1.2vw,17px);color:#b8ab86;margin-top:.2vw;}
   .tv-teams-title{font-family:"Teko",sans-serif;font-size:clamp(20px,2.6vw,38px);color:var(--gold);letter-spacing:.03em;margin:0 0 .2vw;}
   .tv-teams-note{font-size:clamp(12px,1.3vw,18px);color:#b8ab86;margin:0 0 .6vw;}
+  .lb-key{display:none;}
+  .tv-board th small.th-game{display:block;font-family:"Inter",sans-serif;font-size:clamp(9px,.95vw,17px);font-weight:700;line-height:1.15;letter-spacing:0;text-transform:none;white-space:normal;}
+  @media (max-width:700px){
+    body:not(.tv-mode) .lb-key{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,auto);gap:2px 12px;font-size:13px;margin:10px 2px 0;}
+    .lb-key:empty{display:none !important;}
+    .lb-key b{display:inline-block;min-width:18px;color:var(--text-dim);}
+  }
   .lb-hint{font-size:12px;color:var(--text-dim);margin:14px 2px -6px;}
   .lb-hint:empty, body.tv-mode .lb-hint{display:none;}
   .lb-strip{display:none;margin-top:8px;gap:4px;flex-direction:column;}
@@ -683,6 +690,7 @@
     <div id="tvBoardWrap" style="overflow-x:auto;"></div>
     <div class="lb-hint" id="lbHint"></div>
     <div class="lb-legend" id="lbLegend"></div>
+    <div class="lb-key" id="lbKey"></div>
     <div class="lb-holes" id="lbHoles" aria-hidden="true"></div>
     <div class="lb-list" id="lbList" style="margin-top:16px;"><div class="empty-note">No scores yet &mdash; be the first on the board.</div></div>
   </section>
@@ -761,7 +769,7 @@
 <!-- Firebase (compat SDK: plain script-tag API, no bundler needed) -->
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
-<script src="course.js?v=20261231a"></script>
+<script src="course.js?v=20261231b"></script>
 <script src="/dpc/playoff/playoff.js?v=1"></script>
 <script src="objectives.js?v=2026-12-13h"></script>
 
@@ -1853,6 +1861,9 @@
 
   var lbOpen = {}, PHONE_MQ = window.matchMedia('(max-width:700px)');
   function renderLeaderboard(){
+    // Game names by hole number, for the phone list (the TV table has them in its header).
+    document.getElementById('lbKey').innerHTML = HOLES.filter(function(h){ return h.short; })
+      .map(function(h){ return '<span><b>' + h.n + '</b> ' + esc(h.short) + '</span>'; }).join('');
     try { renderTeamBoard(); } catch(e){ console.warn("team board", e); }
     var byPlayer = groupByCard(allAttempts);
     var players = Object.keys(byPlayer).map(function(k){
@@ -1990,7 +2001,7 @@
       holes.map(function(h){
         if (isHoleClosed(h.n, closed)) return '<th class="th-removed" title="Removed">' + h.n + '<small>OUT</small></th>';
         if (isHoleDown(h.n, down)) return '<th class="th-closed" title="Closed">' + h.n + '<small>CLOSED</small></th>';
-        return '<th>' + h.n + '</th>';
+        return '<th>' + h.n + (h.short ? '<small class="th-game">' + esc(h.short) + '</small>' : '') + '</th>';
       }).join('') +
       '<th class="th-total">Total</th>';
 
