@@ -640,7 +640,7 @@ COURSES['dpc-nye-2026'] = {
     ['Big Hit', 'big-hit', 35000, '35K', 'GRLJp-MDRxv'],
     ['Foo Fighters (Pro)', 'foo-fighters-pro', 30000000, '30M', 'GpeoL-MyNPq'],
     ['Harry Potter (Arcade Edition)', 'pc-harry-potter', 25000000, '25M', 'GWyBj-MdEbK-A9dEy'],
-    ['Future Spa', 'future-spa', 60000, '60K', 'G5Dbo-M3dv6'],
+    ['Eight Ball', 'eight-ball', 75000, '75K', 'GrN7J-MJ78q'],  // replaced Future Spa during the party (Rodney 2026-12-31)
     ['Dirty Harry', 'dirty-harry', 150000000, '150M', 'GrJ2Z-M61Xd'],
     ['Sinbad', 'sinbad', 70000, '70K', 'G4xqN-MD1Rj'],
     ['Pokémon (Premium)', 'pokemon', 25000000, '25M', 'GV8wB-MRjKd-AOVy7']
