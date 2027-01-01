@@ -410,6 +410,11 @@
   .lb-row.extra-card{opacity:.4;filter:grayscale(1);}
   .tv-board tr.extra-card td{opacity:.35;filter:grayscale(1);}
   .tv-board tr.cut-row td{padding:.2vw 0;border-top:.35vw solid #e0ac3f;background:none;color:#e0ac3f;font-weight:800;letter-spacing:.14em;font-size:clamp(12px,1.3vw,24px);}
+  .phone-golfers{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+  .phone-golfers[hidden]{display:none;}
+  .phone-golfers .field-label{width:100%;margin:0;}
+  .phone-golfers button{font:inherit;font-weight:700;font-size:15px;padding:9px 14px;border-radius:999px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;}
+  .phone-golfers button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);}
   .game-pic{display:block;}
   .game-pic img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center;border-radius:6px;}
   .game-pic b{display:block;margin-top:2px;color:var(--text-dim);font:700 18px/1.1 "Teko",sans-serif;text-align:center;}
@@ -649,6 +654,7 @@
           <button class="forgot-link" id="npBack" type="button">&larr; Change my name or PIN</button>
         </div>
       </div>
+      <div class="phone-golfers" id="phoneGolfers" hidden></div>
       <div class="me-row" id="meRow" hidden>
         <div><div class="field-label" style="margin-bottom:2px;">Playing as</div><div class="me-name" id="meName"></div></div>
         <button class="undo-btn" id="switchBtn">Not you?</button>
@@ -876,6 +882,40 @@
     showEmailUI();
     renderRegPick();
     showEventInfo();
+    showPhoneGolfers();
+  }
+  // DPC NYE (Rodney 2026-12-31): a group can share one phone. It remembers the names used on it, one tap each.
+  function showPhoneGolfers(){
+    var box = document.getElementById('phoneGolfers');
+    var on = !!CURRENT_EVENT && CURRENT_EVENT.id === 'dpc' && eventTakingScores(CURRENT_EVENT);
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem('pingolf_names_dpc') || '[]'); } catch(e){}
+    if (on && me && !list.some(function(p){ return p.key === me.key; })) {
+      list.push({key: me.key, name: me.name});
+      try { localStorage.setItem('pingolf_names_dpc', JSON.stringify(list)); } catch(e){}
+    }
+    box.hidden = !on || !list.length;
+    box.textContent = '';
+    if (box.hidden) return;
+    var title = document.createElement('div'); title.className = 'field-label'; title.textContent = 'Golfers on this phone \u00b7 tap yours';
+    box.appendChild(title);
+    function chip(text, active, act){
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = text;
+      if (active) b.className = 'on';
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      b.addEventListener('click', act); box.appendChild(b);
+    }
+    list.forEach(function(p){
+      var active = !!(me && me.key === p.key);
+      chip(p.name, active, function(){
+        if (active) return;
+        me = null; nameInput.value = ''; nopinConfirm = '';
+        signedIn(p.key, p.name, '', '', false, null);
+        me.nopin = CURRENT_EVENT_ID;
+        try { localStorage.setItem(meStoreKey(), JSON.stringify(me)); } catch(e){}
+      });
+    });
+    chip('+ Add golfer', false, function(){ document.getElementById('switchBtn').click(); nameInput.focus(); });
   }
   // Registration table sign-in: the checked-in names replace the free-typed name box.
   // No-PIN party events (Finance): the organizer's guest list (checkins docs) as tap-your-name buttons.
