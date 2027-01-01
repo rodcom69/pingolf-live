@@ -1,7 +1,7 @@
 // DPC NYE TV party burst (Rodney 2026-12-31): fireworks and a greeting over the #tv board, at random moments.
 (function(){
   if (!/tv/i.test(location.hash) || new URLSearchParams(location.search).get('e') !== 'dpc') return;
-  var SHOW_MS = 7000, COLORS = ['#ffd54a', '#ff4d6d', '#4ad7ff', '#7cff6b', '#c58bff', '#ff9f1c', '#ffffff'];
+  var SHOW_MS = 4000, COLORS = ['#ffd54a', '#ff4d6d', '#4ad7ff', '#7cff6b', '#c58bff', '#ff9f1c', '#ffffff'];
   var css = document.createElement('style');
   css.textContent = '#nye{position:fixed;inset:0;z-index:999;pointer-events:none;display:flex;align-items:center;justify-content:center;background:rgba(5,4,16,.86);animation:nyeFade ' + SHOW_MS + 'ms ease forwards}' +
     '#nye canvas{position:absolute;inset:0;width:100%;height:100%}' +
@@ -12,10 +12,14 @@
     '@keyframes nyeFade{0%{opacity:0}6%{opacity:1}90%{opacity:1}100%{opacity:0}}';
   document.head.appendChild(css);
   function rand(a, b){ return a + Math.random() * (b - a); }
+  // The two greetings take turns: [white line, big gold line].
+  var MESSAGES = [['Welcome to DPC2', 'Happy New Year!!!'], ['Still time to get your', 'Pingolf holes in!!!!']], turn = 0;
   function show(){
+    if (document.getElementById('nye')) return;  // never two at once
+    var lines = MESSAGES[turn++ % MESSAGES.length];
     var box = document.createElement('div'); box.id = 'nye';
     var cv = document.createElement('canvas'), msg = document.createElement('div'); msg.className = 'msg';
-    [['a', 'Welcome to DPC2'], ['b', 'Happy New Year!!!']].forEach(function(l){ var d = document.createElement('div'); d.className = l[0]; d.textContent = l[1]; msg.appendChild(d); });
+    [['a', lines[0]], ['b', lines[1]]].forEach(function(l){ var d = document.createElement('div'); d.className = l[0]; d.textContent = l[1]; msg.appendChild(d); });
     box.appendChild(cv); box.appendChild(msg); document.body.appendChild(box);
     var w = cv.width = window.innerWidth, h = cv.height = window.innerHeight, g = cv.getContext('2d'), parts = [], on = true;
     function burst(){
@@ -37,8 +41,8 @@
     })();
     setTimeout(function(){ on = false; clearInterval(timer); box.remove(); }, SHOW_MS);
   }
-  // First one soon after the page loads, then every 1 to 3 minutes.
-  function later(ms){ setTimeout(function(){ show(); later(rand(60000, 180000)); }, ms); }
+  // Quick interruptions, so the scores stay up most of the time: 4 seconds, then 45 to 75 seconds of board.
+  function later(ms){ setTimeout(function(){ show(); later(SHOW_MS + rand(45000, 75000)); }, ms); }
   window.nyeShow = show;
   later(8000);
 })();
