@@ -2080,13 +2080,18 @@
     var waiting = attemptsList === allAttempts ? waitingCheckins(players, hidden) : [];
     if (!players.length && !waiting.length) return '';
     players.sort(rankPlayers);
-    // DPC NYE TV (Rodney 2026-12-31): every finished card plus the card each golfer is on now (their highest
-    // card number), always numbered. Older cards left unfinished stay off the TV.
+    // DPC NYE TV (Rodney 2026-12-31): each golfer's best finished card plus the card they're on now (their highest
+    // card number, if unfinished), always numbered. Everything else stays off the TV.
     var tvCards = tvMode && !!CURRENT_EVENT && CURRENT_EVENT.id === 'dpc';
     if (tvCards) {
       var newest = {};
       players.forEach(function(p){ newest[p.key] = Math.max(newest[p.key] || 0, p.card); });
-      players = players.filter(function(p){ return p.res.complete || p.card === newest[p.key]; });
+      var best = {};  // players is ranked, so the first finished card seen is the golfer's best
+      players = players.filter(function(p){
+        if (!p.res.complete) return p.card === newest[p.key];
+        if (best[p.key]) return false;
+        best[p.key] = true; return true;
+      });
     }
     var counts = cardCounts(players);
     var places = placeLabels(players);
