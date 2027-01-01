@@ -760,7 +760,7 @@ var EVENT_COURSE = {'xgolf-2026-12-12': 'xgolf-2026-12-12'};
 function eventCourse(ev){ return (ev && EVENT_COURSE[ev.id]) || (ev && ev.course); }
 // Finished cards rank above unfinished ones (like the Practice Open's rankFinishedFirst field), set in code so it
 // needs no database change. Dec 12: someone who quits after 9 holes at +2 must not beat a full 18 at +15 (Rodney 2026-12-06).
-var EVENT_RANK_FINISHED_FIRST = {'xgolf-2026-12-12': true};
+var EVENT_RANK_FINISHED_FIRST = {'xgolf-2026-12-12': true, 'dpc': true};  // dpc: Rodney 2026-12-31, finished cards on top
 function eventRanksFinishedFirst(ev){ return !!(ev && (ev.rankFinishedFirst || EVENT_RANK_FINISHED_FIRST[ev.id])); }
 function eventMulligans(ev){
   if (!ev) return courseMulligans(DEFAULT_COURSE);
