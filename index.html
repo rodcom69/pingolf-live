@@ -2079,6 +2079,11 @@
     var waiting = attemptsList === allAttempts ? waitingCheckins(players, hidden) : [];
     if (!players.length && !waiting.length) return '';
     players.sort(rankPlayers);
+    // DPC NYE TV (Rodney 2026-12-31): one row per golfer, their best card. Phones keep every card.
+    if (tvMode && CURRENT_EVENT && CURRENT_EVENT.id === 'dpc') {
+      var shown = {};
+      players = players.filter(function(p){ if (shown[p.key]) return false; shown[p.key] = true; return true; });
+    }
     var counts = cardCounts(players);
     var places = placeLabels(players);
     var cut = playoffCut(players);
