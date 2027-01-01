@@ -409,6 +409,7 @@
   .cut-line::before,.cut-line::after{content:"";flex:1;border-top:3px solid var(--gold);}
   .lb-row.extra-card{opacity:.4;filter:grayscale(1);}
   .tv-board tr.extra-card td{opacity:.35;filter:grayscale(1);}
+  .tv-board tr.extra-card.on-now td{opacity:.75;filter:none;}
   .tv-board tr.cut-row td{padding:.2vw 0;border-top:.35vw solid #e0ac3f;background:none;color:#e0ac3f;font-weight:800;letter-spacing:.14em;font-size:clamp(12px,1.3vw,24px);}
   .phone-golfers{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
   .phone-golfers[hidden]{display:none;}
@@ -2079,10 +2080,13 @@
     var waiting = attemptsList === allAttempts ? waitingCheckins(players, hidden) : [];
     if (!players.length && !waiting.length) return '';
     players.sort(rankPlayers);
-    // DPC NYE TV (Rodney 2026-12-31): one row per golfer, their best card. Phones keep every card.
-    if (tvMode && CURRENT_EVENT && CURRENT_EVENT.id === 'dpc') {
-      var shown = {};
-      players = players.filter(function(p){ if (shown[p.key]) return false; shown[p.key] = true; return true; });
+    // DPC NYE TV (Rodney 2026-12-31): every finished card plus the card each golfer is on now (their highest
+    // card number), always numbered. Older cards left unfinished stay off the TV.
+    var tvCards = tvMode && !!CURRENT_EVENT && CURRENT_EVENT.id === 'dpc';
+    if (tvCards) {
+      var newest = {};
+      players.forEach(function(p){ newest[p.key] = Math.max(newest[p.key] || 0, p.card); });
+      players = players.filter(function(p){ return p.res.complete || p.card === newest[p.key]; });
     }
     var counts = cardCounts(players);
     var places = placeLabels(players);
@@ -2107,9 +2111,9 @@
         return '<td class="tv-cell played ' + tier + (a.mulligan ? ' mull' : '') + dn + '">' +
           '<span class="pip">' + a.strokes + '</span></td>';
       }).join('');
-      return '<tr' + (cut.extra[i] ? ' class="extra-card"' : '') + '>' +
+      return '<tr' + (cut.extra[i] ? ' class="extra-card' + (p.res.complete ? '' : ' on-now') + '"' : '') + '>' +
         '<td class="tv-rank">' + places[i] + '</td>' +
-        '<td class="tv-name">' + esc(shortName(p.name)) + (showCardNo(p, counts) ? ' <span class="tv-card">(' + esc(p.card) + ')</span>' : '') +
+        '<td class="tv-name">' + esc(shortName(p.name)) + (tvCards || showCardNo(p, counts) ? ' <span class="tv-card">(' + esc(p.card) + ')</span>' : '') +
           mullBadge(p.res.mulligansUsed, mulls == null ? MAX_MULLIGANS : mulls) + '</td>' +
         '<td class="tv-thru-cell">' + p.res.thru + '</td>' +
         cells +
